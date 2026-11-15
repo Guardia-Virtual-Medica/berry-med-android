@@ -441,6 +441,7 @@
     <!-- Un equipo con el puerto del hub apagado, listo para encenderse al abrirlo. -->
     <string name="status_ready">Listo</string>
     <string name="status_live">En vivo</string>
+    <string name="status_waiting_image">Esperando imagen</string>
     <!-- Falta el hub USB YKUSH3. -->
     <string name="status_no_hub">Sin hub</string>
     <string name="status_no_permission">Falta permiso</string>

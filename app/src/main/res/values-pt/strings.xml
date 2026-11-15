@@ -384,6 +384,7 @@
     <string name="status_disconnected">Desconectado</string>
     <string name="status_ready">Pronto</string>
     <string name="status_live">Ao vivo</string>
+    <string name="status_waiting_image">Aguardando imagem</string>
     <string name="status_no_hub">Sem hub</string>
     <string name="status_no_permission">Falta permissão</string>
     <string name="status_leads_off">Eletrodos soltos</string>

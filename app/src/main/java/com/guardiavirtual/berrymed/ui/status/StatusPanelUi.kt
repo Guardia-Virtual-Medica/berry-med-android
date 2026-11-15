@@ -102,6 +102,7 @@ object StatusPanelUi {
     val DISCONNECTED = txt(R.string.status_disconnected)
     val READY = txt(R.string.status_ready)
     val LIVE = txt(R.string.status_live)
+    val WAITING_IMAGE = txt(R.string.status_waiting_image)
     val NO_HUB = txt(R.string.status_no_hub)
     val NO_PERMISSION = txt(R.string.status_no_permission)
     val WIFI_CONNECTED = txt(R.string.status_wifi_connected)
@@ -198,8 +199,11 @@ object StatusPanelUi {
         DeviceRow(txt(name), state.first, state.second, action.takeIf { state.second == NO_PERMISSION })
 
     /**
-     * Sin el permiso USB del otoscopio, o sin el de la cámara de la app, no
-     * hay imagen: «Falta permiso», salvo que ya esté en vivo o encendiéndose.
+     * «En vivo» sólo con cuadros; abierto (en el Panel Local) o encendiéndose
+     * para la teleconsulta sin imagen todavía, «Esperando imagen», como el
+     * encabezado del Panel Local. Sin el permiso USB del otoscopio, o sin el
+     * de la cámara de la app, no hay imagen: «Falta permiso», salvo que ya
+     * esté en vivo o encendiéndose.
      */
     private fun otoscope(s: StatusSnapshot, localScreen: Boolean): DeviceRow {
         val state = s.local.otoscopeState
@@ -209,7 +213,8 @@ object StatusPanelUi {
             else -> null
         }
         val pair = when {
-            state == OtoscopePower.State.ON -> Pair(StatusTone.OK, LIVE)
+            s.otoscopeImage -> Pair(StatusTone.OK, LIVE)
+            state == OtoscopePower.State.ON || s.otoscopeWaitingImage -> Pair(StatusTone.WARN, WAITING_IMAGE)
             state == OtoscopePower.State.POWERING_PORT || state == OtoscopePower.State.WAITING_CAMERA ->
                 Pair(StatusTone.WARN, CONNECTING)
             needs != null -> missing()

@@ -384,6 +384,7 @@
     <string name="status_disconnected">Disconnected</string>
     <string name="status_ready">Ready</string>
     <string name="status_live">Live</string>
+    <string name="status_waiting_image">Waiting for image</string>
     <string name="status_no_hub">No hub</string>
     <string name="status_no_permission">No permission</string>
     <string name="status_leads_off">Leads off</string>

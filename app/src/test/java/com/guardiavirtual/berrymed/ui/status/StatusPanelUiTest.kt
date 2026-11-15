@@ -38,6 +38,8 @@ class StatusPanelUiTest {
         teleInRoom: Boolean = false,
         callAudioChoice: String = CALL_AUDIO_HEADSET,
         jackPresent: Boolean = true,
+        otoscopeImage: Boolean = false,
+        otoscopeWaitingImage: Boolean = false,
         wifi: WifiState = WifiState(connected = true, validated = true, ssid = "Consultorio-5G", rssi = -55),
     ) = StatusSnapshot(
         local = LocalSnapshot(
@@ -69,6 +71,8 @@ class StatusPanelUiTest {
         teleInRoom = teleInRoom,
         callAudioChoice = callAudioChoice,
         jackPresent = jackPresent,
+        otoscopeImage = otoscopeImage,
+        otoscopeWaitingImage = otoscopeWaitingImage,
     )
 
     private fun row(s: StatusSnapshot, name: String, localScreen: Boolean = s.localMode): DeviceRow =
@@ -118,7 +122,15 @@ class StatusPanelUiTest {
 
     @Test
     fun otoscopeRow() {
-        assertEquals(ok("En vivo"), row(status(otoscopeState = OtoscopePower.State.ON), "Otoscopio").pair())
+        // Abierto en el Panel Local: «En vivo» recién con cuadros.
+        assertEquals(warn("Esperando imagen"), row(status(otoscopeState = OtoscopePower.State.ON), "Otoscopio").pair())
+        assertEquals(
+            ok("En vivo"),
+            row(status(otoscopeState = OtoscopePower.State.ON, otoscopeImage = true), "Otoscopio").pair(),
+        )
+        // La teleconsulta: esperando la imagen y publicando.
+        assertEquals(warn("Esperando imagen"), row(status(otoscopePlugged = false, otoscopeWaitingImage = true), "Otoscopio").pair())
+        assertEquals(ok("En vivo"), row(status(otoscopeImage = true), "Otoscopio").pair())
         for (state in listOf(OtoscopePower.State.POWERING_PORT, OtoscopePower.State.WAITING_CAMERA)) {
             assertEquals(warn("Conectando"), row(status(otoscopeState = state), "Otoscopio").pair())
         }
@@ -190,7 +202,7 @@ class StatusPanelUiTest {
             row(status(usbMissing = setOf(UsbRole.OTOSCOPE), appMissing = setOf(AppPermission.CAMERA)), "Otoscopio").action,
         )
         // En vivo manda lo que se ve.
-        assertEquals(ok("En vivo"), row(status(otoscopeState = OtoscopePower.State.ON, appMissing = setOf(AppPermission.CAMERA)), "Otoscopio").pair())
+        assertEquals(ok("En vivo"), row(status(otoscopeImage = true, appMissing = setOf(AppPermission.CAMERA)), "Otoscopio").pair())
         assertNull(row(status(), "Otoscopio").action)
     }
 
