@@ -115,7 +115,7 @@
     <string name="label_call_audio">Video call audio</string>
     <string name="call_audio_headset">Headphones (tablet jack)</string>
     <string name="call_audio_speaker">Tablet speaker</string>
-    <string name="help_call_audio">With Headphones, the call and the stethoscope play through the headphones plugged into the tablet\'s headphone jack; a USB headset, if there is one, is the backup. With Speaker, only the call goes to the speaker: the stethoscope stays on the headphones.</string>
+    <string name="help_call_audio">With Speaker (the default), the call and the Local Panel stethoscope play through the tablet\'s speaker even if something is plugged into the headphone jack. With Headphones they play through the headphones in the jack; if nothing is plugged in, the call plays through the speaker.</string>
     <string name="section_kiosk_checklist">Setup</string>
     <string name="help_kiosk_checklist">Green, done; amber, pending; gray, ONDOCTOR365 Suitcase can\'t check it right now. Refreshes when you return to this screen.</string>
     <string name="check_permissions">Camera and microphone</string>

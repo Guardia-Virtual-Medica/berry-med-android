@@ -344,14 +344,16 @@ class TotemRuntime(context: Context) {
     }
 
     /**
-     * Lo llama el kiosco al quedar visible y al dejar de estarlo. El hub cambia
-     * en la vuelta siguiente de [watchLoop], salvo que alguien esté usando un
-     * equipo: entonces se espera. El diálogo del PIN no saca al kiosco de
-     * adelante, así que no apaga nada.
+     * Lo llama el kiosco al quedar visible y al dejar de estarlo. Con él
+     * adelante la llamada va en modo comunicación ([CallAudioRouter]). El hub
+     * cambia en la vuelta siguiente de [watchLoop], salvo que alguien esté
+     * usando un equipo: entonces se espera. El diálogo del PIN no saca al
+     * kiosco de adelante, así que no apaga nada.
      */
     fun setKioskVisible(visible: Boolean) {
         if (kioskVisible == visible) return
         kioskVisible = visible
+        callAudio.setKioskVisible(visible)
         log(
             if (visible) "[YKUSH] El kiosco quedó adelante: se buscan los puertos con el kiosco"
             else "[YKUSH] El kiosco dejó de estar adelante: se buscan los puertos en reposo",
@@ -777,6 +779,8 @@ class TotemRuntime(context: Context) {
         }
         // El panel usa el otoscopio y el estetoscopio: la teleconsulta (o su prueba) los suelta.
         tele.unpublishAll("se abrió el Panel Local", includeManual = true)
+        // Modo normal antes de que alguien toque Escuchar, sin esperar al onStop del kiosco.
+        callAudio.setKioskVisible(false)
         // El panel arranca en blanco: ni ondas ni el estado de una presión de antes.
         live.clear()
         // Ni la temperatura ni la presión de la persona anterior: una presión se ve sólo si se pide acá.

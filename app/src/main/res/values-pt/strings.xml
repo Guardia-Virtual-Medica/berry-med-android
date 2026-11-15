@@ -115,7 +115,7 @@
     <string name="label_call_audio">Áudio da videochamada</string>
     <string name="call_audio_headset">Fones de ouvido (conector do tablet)</string>
     <string name="call_audio_speaker">Alto-falante do tablet</string>
-    <string name="help_call_audio">Com Fones de ouvido, a chamada e o estetoscópio saem pelos fones conectados no conector de fone do tablet; um fone de ouvido USB, se houver, fica de reserva. Com Alto-falante, só a chamada vai para o alto-falante: o estetoscópio continua nos fones de ouvido.</string>
+    <string name="help_call_audio">Com Alto-falante (o padrão), a chamada e o estetoscópio do Painel Local saem pelo alto-falante do tablet mesmo com algo no conector de fone. Com Fones de ouvido saem pelos fones do conector; se não houver nada conectado, a chamada sai pelo alto-falante.</string>
     <string name="section_kiosk_checklist">Colocação em funcionamento</string>
     <string name="help_kiosk_checklist">Verde, feito; âmbar, falta; cinza, o ONDOCTOR365 Suitcase não consegue ver agora. Atualiza ao voltar a esta tela.</string>
     <string name="check_permissions">Câmera e microfone</string>
