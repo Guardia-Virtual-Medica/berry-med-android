@@ -106,6 +106,8 @@
     <string name="kiosk_cancel">Cancelar</string>
     <string name="kiosk_enter">Entrar</string>
     <string name="kiosk_reload">Recargar</string>
+    <!-- El cartel arriba del kiosco mientras la teleconsulta espera la imagen del otoscopio. -->
+    <string name="kiosk_otoscope_waiting">Encendiendo el otoscopio… La imagen aparece en unos segundos.</string>
     <string name="kiosk_offline">No se pudo abrir el kiosco. Sin conexión con el servidor. Se vuelve a intentar solo cuando haya red.</string>
     <string name="kiosk_retry">Reintentar</string>
     <string name="hint_kiosk_url">URL del kiosco</string>
@@ -723,6 +725,7 @@
     <!-- %1$d son segundos. -->
     <string name="rt_tele_otoscope_timeout" tools:ignore="PluralsCandidate">El otoscopio no abrió en %1$d s</string>
     <string name="rt_tele_otoscope_no_image">El otoscopio abrió pero no manda imagen</string>
+    <string name="rt_tele_wait_cut">se cortó la espera</string>
     <string name="rt_tele_otoscope_rejected">LiveKit no aceptó la pista del otoscopio</string>
     <string name="rt_tele_otoscope_uvc_failed">No se pudo abrir el otoscopio por UVC: %1$s</string>
     <string name="rt_tele_otoscope_closed">Se apagó mientras abría.</string>

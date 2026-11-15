@@ -104,6 +104,7 @@
     <string name="kiosk_enter">Enter</string>
     <string name="kiosk_reload">Reload</string>
     <string name="kiosk_offline">Couldn\'t open the kiosk. No connection to the server. It will retry automatically when the network is back.</string>
+    <string name="kiosk_otoscope_waiting">Turning on the otoscope… The image will appear in a few seconds.</string>
     <string name="kiosk_retry">Retry</string>
     <string name="hint_kiosk_url">Kiosk URL</string>
     <string name="help_kiosk_url">The same address Chrome opens on this tablet today, with the organization name at the end.</string>
@@ -584,6 +585,7 @@
     <string name="rt_tele_otoscope_missing">The otoscope doesn\'t show up as a camera or over USB with permission</string>
     <string name="rt_tele_otoscope_timeout" tools:ignore="PluralsCandidate">The otoscope didn\'t open within %1$d s</string>
     <string name="rt_tele_otoscope_no_image">The otoscope opened but isn\'t sending an image</string>
+    <string name="rt_tele_wait_cut">the wait was cut short</string>
     <string name="rt_tele_otoscope_rejected">LiveKit rejected the otoscope track</string>
     <string name="rt_tele_otoscope_uvc_failed">Couldn\'t open the otoscope via UVC: %1$s</string>
     <string name="rt_tele_otoscope_closed">It turned off while opening.</string>

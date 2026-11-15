@@ -104,6 +104,7 @@
     <string name="kiosk_enter">Entrar</string>
     <string name="kiosk_reload">Recarregar</string>
     <string name="kiosk_offline">Não foi possível abrir o quiosque. Sem conexão com o servidor. Uma nova tentativa é feita sozinha quando houver rede.</string>
+    <string name="kiosk_otoscope_waiting">Ligando o otoscópio… A imagem aparece em alguns segundos.</string>
     <string name="kiosk_retry">Tentar de novo</string>
     <string name="hint_kiosk_url">URL do quiosque</string>
     <string name="help_kiosk_url">O mesmo endereço que hoje o Chrome abre neste tablet, com o nome da organização no final.</string>
@@ -585,6 +586,7 @@
     <string name="rt_tele_otoscope_missing">O otoscópio não aparece nem como câmera nem por USB com permissão</string>
     <string name="rt_tele_otoscope_timeout" tools:ignore="PluralsCandidate">O otoscópio não abriu em %1$d s</string>
     <string name="rt_tele_otoscope_no_image">O otoscópio abriu, mas não envia imagem</string>
+    <string name="rt_tele_wait_cut">a espera foi interrompida</string>
     <string name="rt_tele_otoscope_rejected">O LiveKit não aceitou a trilha do otoscópio</string>
     <string name="rt_tele_otoscope_uvc_failed">Não foi possível abrir o otoscópio por UVC: %1$s</string>
     <string name="rt_tele_otoscope_closed">Foi desligado enquanto abria.</string>
