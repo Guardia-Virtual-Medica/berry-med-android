@@ -47,7 +47,7 @@ object OtoscopeReconnect {
 
     /** Por qué se reabre, para el registro. */
     fun why(opened: Int?, now: Int?): String =
-        if (shouldReopen(opened, now)) "se reconectó (pasa al elegir «Computer» en su pantalla)" else "dejó de mandar imagen"
+        if (shouldReopen(opened, now)) "se reconectó" else "dejó de mandar imagen"
 
     /** Lo que se espera después de la reconexión antes de abrir: el video todavía no está listo en el primer instante. */
     const val SETTLE_MS = 1_200L

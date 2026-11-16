@@ -517,9 +517,9 @@ class KioskActivity : AppCompatActivity() {
     }
 
     /**
-     * Mientras la teleconsulta espera la imagen del otoscopio: el otoscopio
-     * arranca en su menú y alguien tiene que elegir «Computer». Con el estilo
-     * de las tarjetas del panel; se va solo cuando llega la imagen o se corta.
+     * Mientras la teleconsulta espera la imagen del otoscopio, que tarda unos
+     * segundos en arrancar después de recibir corriente. Con el estilo de las
+     * tarjetas del panel; se va solo cuando llega la imagen o se corta.
      */
     private fun buildOtoscopeNotice(): TextView {
         val scaled = UiScale.wrap(this)
