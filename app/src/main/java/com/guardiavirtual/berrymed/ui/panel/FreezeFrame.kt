@@ -35,8 +35,8 @@ class FreezeFrame(
         val toast: TextView,
         val primary: MaterialButton,
         val help: View,
-        /** El botón propio del dispositivo: Apagar o Cambiar cámara. */
-        val own: View,
+        /** El botón propio del dispositivo (Apagar, en el otoscopio); la cámara de la tablet no tiene. */
+        val own: View?,
         val discard: MaterialButton,
         val capturesLabel: TextView,
         val capturesEmpty: View,
@@ -171,7 +171,7 @@ class FreezeFrame(
             null -> Unit
         }
         views.help.visibility = if (buttons.help) View.VISIBLE else View.GONE
-        views.own.visibility = if (buttons.discard) View.GONE else View.VISIBLE
+        views.own?.visibility = if (buttons.discard) View.GONE else View.VISIBLE
         views.discard.visibility = if (buttons.discard) View.VISIBLE else View.GONE
         views.discard.setText(if (buttons.backToLive) R.string.local_capture_back_live else R.string.local_capture_discard)
         views.badge.visibility = if (mode == VideoMode.LIVE) View.GONE else View.VISIBLE

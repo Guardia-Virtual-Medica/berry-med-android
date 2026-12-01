@@ -72,11 +72,16 @@ object AudioPick {
      * jack de la tablet (Android lo lista sólo mientras está enchufado, en el
      * orden en que lo devuelve) y, si no hay nada, el auricular USB de
      * [headsetOutput]. El jack no necesita nombre: es de la tablet, no se
-     * confunde con el adaptador. Nunca el parlante de la tablet, que se
-     * acopla, ni el adaptador del estetoscopio: si no hay ninguno, es null.
+     * confunde con el adaptador. El parlante de la tablet sólo con [speaker]
+     * (Altavoz elegido en Sonido), porque puede acoplarse; nunca solo, como
+     * respaldo, ni el adaptador del estetoscopio: si no hay ninguno, es null.
      */
-    fun stethoOutput(devices: List<Device>, headsetName: String): Device? =
-        devices.firstOrNull { it.isSink && isJack(it.type) } ?: headsetOutput(devices, headsetName)
+    fun stethoOutput(devices: List<Device>, headsetName: String, speaker: Boolean = false): Device? {
+        // Altavoz elegido a propósito en Sonido: el parlante de la tablet, aunque haya auriculares.
+        // Puede acoplarse si el estetoscopio queda cerca del parlante: es una elección de quien atiende.
+        if (speaker) return devices.firstOrNull { it.isSink && it.type == TYPE_BUILTIN_SPEAKER }
+        return devices.firstOrNull { it.isSink && isJack(it.type) } ?: headsetOutput(devices, headsetName)
+    }
 
     /**
      * Por dónde sale la videollamada, entre los dispositivos de comunicación

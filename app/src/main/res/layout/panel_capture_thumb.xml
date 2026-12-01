@@ -30,7 +30,7 @@
         android:layout_marginStart="8dp"
         android:layout_marginBottom="6dp"
         android:fontFeatureSettings="tnum"
-        android:textColor="@color/text2"
+        android:textColor="@color/viewerText"
         android:textSize="12sp"
         tools:text="10:12:19" />
 </FrameLayout>

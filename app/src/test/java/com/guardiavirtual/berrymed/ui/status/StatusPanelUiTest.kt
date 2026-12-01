@@ -326,8 +326,13 @@ class StatusPanelUiTest {
     fun callHelp() {
         assertEquals("Todo suena por el auricular.", es(StatusPanelUi.callHelp(CallRoute.HEADSET, true)))
         assertEquals(
-            "La llamada va por el altavoz y el micrófono de la tablet. El estetoscopio sigue en el auricular.",
+            "La llamada y el estetoscopio suenan por el altavoz. Si el estetoscopio se acopla, bajá el volumen.",
             es(StatusPanelUi.callHelp(CallRoute.SPEAKER, true)),
+        )
+        // Altavoz elegido a propósito, también sin nada en el jack: el estetoscopio suena por el parlante.
+        assertEquals(
+            es(StatusPanelUi.callHelp(CallRoute.SPEAKER, true)),
+            es(StatusPanelUi.callHelp(CallRoute.SPEAKER, false, speakerChosen = true)),
         )
         val noJack = "Sin auricular en el jack: la llamada va por el altavoz y el estetoscopio no suena."
         assertEquals(noJack, es(StatusPanelUi.callHelp(CallRoute.SPEAKER, false)))

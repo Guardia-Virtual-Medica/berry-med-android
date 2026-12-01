@@ -99,6 +99,9 @@ class PanelFormat(val locale: Locale, longDatePattern: String, shortDateTimePatt
         /** El código que no dice nada al médico: la plaqueta todavía está analizando. */
         const val ARRHYTHMIA_ANALYZING = "analizando"
 
+        /** El código del ritmo sin arritmia: se muestra, pero no pide atención. */
+        const val ARRHYTHMIA_NORMAL = "normal"
+
         /**
          * La saturación con su unidad (`local_percent`): «98 %» en español, «98%»
          * en inglés y en portugués; sin dato queda en "—", sin el signo.

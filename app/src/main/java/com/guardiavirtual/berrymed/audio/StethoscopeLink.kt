@@ -14,6 +14,7 @@ import android.media.MediaRecorder
 import androidx.core.content.ContextCompat
 import com.guardiavirtual.berrymed.R
 import com.guardiavirtual.berrymed.config.BerryConfig
+import com.guardiavirtual.berrymed.config.CALL_AUDIO_SPEAKER
 import com.guardiavirtual.berrymed.i18n.Txt
 import com.guardiavirtual.berrymed.i18n.txt
 import com.guardiavirtual.berrymed.protocol.LiveFeed
@@ -110,7 +111,13 @@ class StethoscopeLink(
         private set
 
     /** [viaJack] dice si [output] es el jack de la tablet y no el auricular USB. */
-    data class Devices(val input: AudioDeviceInfo?, val output: AudioDeviceInfo?, val viaJack: Boolean = false)
+    data class Devices(
+        val input: AudioDeviceInfo?,
+        val output: AudioDeviceInfo?,
+        val viaJack: Boolean = false,
+        /** [output] es el parlante de la tablet: Altavoz elegido en Sonido. */
+        val viaSpeaker: Boolean = false,
+    )
 
     /**
      * El adaptador según el nombre de la configuración y la salida según
@@ -134,11 +141,12 @@ class StethoscopeLink(
             )
         }
         val input = AudioPick.stethoInput(described, config.stethoInputName, config.headsetName)
-        val output = AudioPick.stethoOutput(described, config.headsetName)
+        val output = AudioPick.stethoOutput(described, config.headsetName, speaker = config.callAudioOutput == CALL_AUDIO_SPEAKER)
         return Devices(
             input = input?.let { pick -> all.firstOrNull { it.id == pick.id && it.isSource } },
             output = output?.let { pick -> all.firstOrNull { it.id == pick.id && it.isSink } },
             viaJack = output != null && AudioPick.isJack(output.type),
+            viaSpeaker = output != null && output.type == AudioPick.TYPE_BUILTIN_SPEAKER,
         )
     }
 
@@ -161,7 +169,9 @@ class StethoscopeLink(
         val granted = ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         if (!granted) return txt(R.string.rt_stetho_mic_permission)
-        val (input, output, viaJack) = devices(config)
+        val found = devices(config)
+        val input = found.input
+        val output = found.output
         if (input == null) return txt(R.string.rt_stetho_adapter_missing, config.stethoInputName)
         val record = openRecord(input) ?: return txt(R.string.rt_stetho_adapter_failed)
         val track = output?.let(::openTrack)
@@ -175,7 +185,7 @@ class StethoscopeLink(
             isDaemon = true
             start()
         }
-        log("[ESTETO] Escuchando por ${input.productName}${if (track != null) ", suena por ${output.productName} (${where(viaJack)})" else ", sin auriculares"}")
+        log("[ESTETO] Escuchando por ${input.productName}${if (track != null) ", suena por ${output.productName} (${where(found)})" else ", sin auriculares"}")
         return null
     }
 
@@ -365,7 +375,7 @@ class StethoscopeLink(
             isDaemon = true
             start()
         }
-        log("[ESTETO] Reproduciendo la grabación $number por ${output.productName} (${where(found.viaJack)})")
+        log("[ESTETO] Reproduciendo la grabación $number por ${output.productName} (${where(found)})")
         return null
     }
 
@@ -497,7 +507,11 @@ class StethoscopeLink(
     }
 
     /** Para el log: por qué lado sale. */
-    private fun where(viaJack: Boolean): String = if (viaJack) "jack de la tablet" else "auricular USB"
+    private fun where(found: Devices): String = when {
+        found.viaSpeaker -> "altavoz de la tablet"
+        found.viaJack -> "jack de la tablet"
+        else -> "auricular USB"
+    }
 
     companion object {
         const val SAMPLE_RATE = BandPass.SAMPLE_RATE

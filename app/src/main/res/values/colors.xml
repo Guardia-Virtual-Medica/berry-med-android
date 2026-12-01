@@ -33,6 +33,10 @@
     <color name="gridMajor">#1A242D</color>
     <color name="gridMinor">#121A20</color>
     <color name="videoBg">#05080B</color>
+    <!-- Lo que se escribe o se dibuja sobre un visor, que es negro en los dos modos: no cambian con el modo claro. -->
+    <color name="viewerText">#C9D2DC</color>
+    <color name="viewerMuted">#8A97A6</color>
+    <color name="viewerTrace">#8FB8FF</color>
     <!--
         El panel lateral y el riel: un azul oscuro con el borde izquierdo
         celeste, para que se distingan del resto de la interfaz. Oscuro para
@@ -42,6 +46,8 @@
     <color name="statusEdge">#3C78A8</color>
     <!-- El fondo detrás del diálogo de Finalizar: rgba(3, 5, 8, 0.72). -->
     <color name="scrim">#B8030508</color>
+    <!-- El ripple de los botones: claro sobre oscuro acá, oscuro sobre claro en el modo claro. -->
+    <color name="ripple">#1FFFFFFF</color>
 
     <!-- Cada parámetro con su color fijo, como en los monitores de cabecera. -->
     <color name="ecg">#45D483</color>

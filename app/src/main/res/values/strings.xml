@@ -183,6 +183,8 @@
     <string name="local_session_waiting">Hay una consulta enviando: el Panel Local espera a que termine.</string>
 
     <!-- Panel Local: la cabecera y Finalizar. -->
+    <string name="local_mode_light">Pasar a modo claro</string>
+    <string name="local_mode_dark">Pasar a modo oscuro</string>
     <string name="local_finish">Finalizar</string>
     <string name="local_finish_title">¿Finalizar la sesión?</string>
     <string name="local_finish_body">Se detiene el ECG y se apagan el otoscopio y la cámara. Las capturas y grabaciones de esta sesión se descartan.</string>
@@ -235,7 +237,6 @@
     <string name="local_captures_count">Capturas · %1$d</string>
     <string name="local_captures_empty">Todavía no hay capturas</string>
     <string name="local_capture_thumb">Ver la captura de las %1$s</string>
-    <string name="local_camera_switch">Cambiar cámara</string>
     <string name="local_camera_denied">Sin permiso para usar la cámara. Se da en Ajustes, Apps, ONDOCTOR365 Suitcase.</string>
     <string name="local_camera_missing">Esta tablet no tiene esa cámara.</string>
     <string name="local_camera_failed">No se pudo abrir la cámara.</string>
@@ -244,8 +245,8 @@
     <string name="local_otoscope_off">Apagar</string>
     <string name="local_otoscope_idle">Otoscopio apagado. Tocá Encender.</string>
     <string name="local_otoscope_missing">Otoscopio desconectado.</string>
-    <string name="local_otoscope_starting">Encendiendo…</string>
-    <string name="local_otoscope_pick_computer">Prendé el otoscopio y elegí «Computer» en su pantalla.</string>
+    <string name="local_otoscope_starting">Encendiendo el otoscopio…</string>
+    <string name="local_otoscope_pick_computer">Esperando la imagen del otoscopio…</string>
     <string name="local_otoscope_done">Otoscopio apagado</string>
     <string name="local_otoscope_denied">El otoscopio necesita el permiso de la cámara. Se da en Ajustes, Apps, ONDOCTOR365 Suitcase.</string>
     <string name="local_stetho_listen">Escuchar</string>
@@ -268,6 +269,7 @@
     <string name="local_recording_pause">Parar la grabación %1$d</string>
     <string name="local_capture_back_live">Volver al vivo</string>
     <!-- El panel lateral de estado, en el kiosco y en el Panel Local. -->
+    <string name="status_volume">Volumen</string>
     <string name="status_close">Cerrar el panel de estado</string>
     <string name="status_open">Abrir el panel de estado</string>
     <string name="status_mode">Modo</string>
@@ -458,7 +460,7 @@
     <!-- La ayuda debajo de Sonido: por dónde va la llamada y si suena el estetoscopio. -->
     <string name="status_call_help_no_jack">Sin auricular en el jack: la llamada va por el altavoz y el estetoscopio no suena.</string>
     <string name="status_call_help_headset">Todo suena por el auricular.</string>
-    <string name="status_call_help_speaker">La llamada va por el altavoz y el micrófono de la tablet. El estetoscopio sigue en el auricular.</string>
+    <string name="status_call_help_speaker">La llamada y el estetoscopio suenan por el altavoz. Si el estetoscopio se acopla, bajá el volumen.</string>
     <!-- Por qué no se puede cambiar de modo (también en el aviso de la casita del kiosco). -->
     <string name="status_mode_blocked">Hay una consulta en curso. Terminala para cambiar.</string>
 
@@ -645,11 +647,11 @@
     <string name="rt_otoscope_busy" tools:ignore="Typos">El otoscopio se está encendiendo o apagando: esperá un momento.</string>
     <string name="rt_otoscope_on_failed">No se pudo encender: %1$s</string>
     <string name="rt_otoscope_powering">Encendiendo…</string>
-    <string name="rt_otoscope_waiting_camera">Esperando la cámara…</string>
+    <string name="rt_otoscope_waiting_camera">Buscando el otoscopio…</string>
     <string name="rt_otoscope_no_hub_waiting">Sin YKUSH3: se intenta directo. Esperando la cámara…</string>
     <string name="rt_otoscope_opening">Abriendo la imagen…</string>
     <string name="rt_otoscope_permission">Falta aceptar el permiso USB del otoscopio: aceptá el pedido que aparece o, si no aparece, tocá «Pedir permiso USB» en ONDOCTOR365 Suitcase. Después, Encender otra vez.</string>
-    <string name="rt_otoscope_missing">El otoscopio no aparece como cámara.</string>
+    <string name="rt_otoscope_missing">El otoscopio no respondió. Revisá su cable y tocá Encender.</string>
 
     <!-- Por qué la teleconsulta no puede usar un instrumento (Testing → Teleconsulta). Empiezan en minúscula: van después de otra frase. -->
     <string name="rt_tele_local_open">el Panel Local está abierto</string>

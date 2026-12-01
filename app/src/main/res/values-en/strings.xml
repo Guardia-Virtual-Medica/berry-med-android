@@ -174,6 +174,8 @@
     <string name="local_pin_wrong">Wrong PIN</string>
     <string name="local_pin_loading">Loading settings…</string>
     <string name="local_session_waiting">A visit is sending: the Local Panel waits for it to end.</string>
+    <string name="local_mode_light">Switch to light mode</string>
+    <string name="local_mode_dark">Switch to dark mode</string>
     <string name="local_finish">Finish</string>
     <string name="local_finish_title">Finish the session?</string>
     <string name="local_finish_body">The ECG stops and the otoscope and camera turn off. Captures and recordings from this session are discarded.</string>
@@ -219,7 +221,6 @@
     <string name="local_captures_count">Captures · %1$d</string>
     <string name="local_captures_empty">No captures yet</string>
     <string name="local_capture_thumb">View the capture from %1$s</string>
-    <string name="local_camera_switch">Switch camera</string>
     <string name="local_camera_denied">No permission to use the camera. Grant it in Settings, Apps, ONDOCTOR365 Suitcase.</string>
     <string name="local_camera_missing">This tablet doesn\'t have that camera.</string>
     <string name="local_camera_failed">Couldn\'t open the camera.</string>
@@ -228,8 +229,8 @@
     <string name="local_otoscope_off">Turn off</string>
     <string name="local_otoscope_idle">Otoscope off. Tap Turn on.</string>
     <string name="local_otoscope_missing">Otoscope disconnected.</string>
-    <string name="local_otoscope_starting">Turning on…</string>
-    <string name="local_otoscope_pick_computer">Turn on the otoscope and choose “Computer” on its screen.</string>
+    <string name="local_otoscope_starting">Turning on the otoscope…</string>
+    <string name="local_otoscope_pick_computer">Waiting for the otoscope image…</string>
     <string name="local_otoscope_done">Otoscope off</string>
     <string name="local_otoscope_denied">The otoscope needs the camera permission. Grant it in Settings, Apps, ONDOCTOR365 Suitcase.</string>
     <string name="local_stetho_listen">Listen</string>
@@ -263,6 +264,7 @@
     <string name="status_to_remote">Switch to ONDOCTOR365</string>
     <string name="status_back_to_remote">Back to ONDOCTOR365</string>
     <string name="status_devices">Devices</string>
+    <string name="status_volume">Volume</string>
     <string name="status_call_audio">Sound</string>
     <string name="status_headset">Headset</string>
     <string name="status_speaker">Speaker</string>
@@ -397,7 +399,7 @@
     <string name="status_device_hub">USB hub</string>
     <string name="status_call_help_no_jack">No headset in the jack: the call uses the speaker and the stethoscope is silent.</string>
     <string name="status_call_help_headset">Everything plays through the headset.</string>
-    <string name="status_call_help_speaker">The call uses the tablet\'s speaker and microphone. The stethoscope stays on the headset.</string>
+    <string name="status_call_help_speaker">The call and the stethoscope play through the speaker. If the stethoscope howls, lower the volume.</string>
     <string name="status_mode_blocked">A visit is in progress. End it to switch.</string>
     <string name="local_signal_none">No signal</string>
     <string name="local_signal_weak">Weak signal</string>
@@ -525,11 +527,11 @@
     <string name="rt_otoscope_busy" tools:ignore="Typos">The otoscope is turning on or off: wait a moment.</string>
     <string name="rt_otoscope_on_failed">Couldn\'t turn on: %1$s</string>
     <string name="rt_otoscope_powering">Turning on…</string>
-    <string name="rt_otoscope_waiting_camera">Waiting for the camera…</string>
+    <string name="rt_otoscope_waiting_camera">Looking for the otoscope…</string>
     <string name="rt_otoscope_no_hub_waiting">No YKUSH3: trying directly. Waiting for the camera…</string>
     <string name="rt_otoscope_opening">Opening the image…</string>
     <string name="rt_otoscope_permission">The otoscope USB permission hasn\'t been accepted: accept the prompt that appears or, if it doesn\'t appear, tap “Request USB permission” in ONDOCTOR365 Suitcase. Then tap Turn on again.</string>
-    <string name="rt_otoscope_missing">The otoscope doesn\'t show up as a camera.</string>
+    <string name="rt_otoscope_missing">The otoscope did not respond. Check its cable and tap Turn on.</string>
     <string name="rt_tele_local_open">the Local Panel is open</string>
     <string name="rt_tele_camera_permission">the camera permission is missing: open ONDOCTOR365 Suitcase and accept it</string>
     <string name="rt_tele_microphone_permission">the microphone permission is missing: open ONDOCTOR365 Suitcase and accept it</string>

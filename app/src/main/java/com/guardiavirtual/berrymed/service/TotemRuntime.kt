@@ -1380,7 +1380,7 @@ class TotemRuntime(context: Context) {
         private const val INVENTORY_NANOS = 3L * 1_000_000_000L
         private const val STETHO_WAIT_NANOS = 5L * 1_000_000_000L
         private const val DEVICE_POLL_MS = 250L
-        private const val OTOSCOPE_WAIT_NANOS = 8L * 1_000_000_000L
+        private const val OTOSCOPE_WAIT_NANOS = 30L * 1_000_000_000L
 
         /** Lo que queda apagado el puerto del otoscopio para que Android lo vea como recién conectado. */
         private const val OTOSCOPE_CYCLE_OFF_MS = 2_000L
