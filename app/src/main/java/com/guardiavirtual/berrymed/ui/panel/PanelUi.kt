@@ -80,7 +80,7 @@ enum class VideoPrimary { FREEZE, SAVE }
 /**
  * Qué botones tiene el visor de video en cada modo. [primary] null es sin
  * botón principal; [discard] es "Descartar y volver" en lugar del botón
- * propio del dispositivo (Apagar o Cambiar cámara); [help] es la ayuda de
+ * propio del dispositivo (Apagar, en el otoscopio); [help] es la ayuda de
  * debajo de Congelar.
  */
 data class VideoButtons(
@@ -94,7 +94,8 @@ data class VideoButtons(
 /**
  * El botón principal del estetoscopio: Escuchar cuando no escucha, Grabar
  * 15 s mientras escucha y "Grabando… N s" mientras graba (tocarlo corta y
- * guarda).
+ * guarda). Con [PanelUi.RECORDING_AVAILABLE] en falso nunca pasa a Grabar:
+ * mientras escucha queda en Escuchar, deshabilitado.
  */
 enum class StethoPrimary { LISTEN, RECORD, RECORDING }
 
@@ -251,6 +252,14 @@ class PanelUi(private val format: PanelFormat) {
         val SPEEDS = floatArrayOf(12.5f, 25f, 50f)
         val GAINS = floatArrayOf(5f, 10f, 20f)
         const val DEFAULT_SPEED = 25f
+
+        /**
+         * Grabar con el estetoscopio todavía no está disponible: con esto en
+         * falso el panel no ofrece Grabar 15 s ni muestra la lista de
+         * grabaciones. El resto (el grabador, la reproducción) queda como está,
+         * para habilitarlo cambiando sólo este valor.
+         */
+        const val RECORDING_AVAILABLE = false
         const val DEFAULT_GAIN = 10f
 
         /**
@@ -295,12 +304,13 @@ class PanelUi(private val format: PanelFormat) {
             val seconds = s.stethoRecordingSeconds
             val primary = when {
                 seconds != null -> StethoPrimary.RECORDING
-                s.stethoRunning -> StethoPrimary.RECORD
+                s.stethoRunning && RECORDING_AVAILABLE -> StethoPrimary.RECORD
                 else -> StethoPrimary.LISTEN
             }
             return StethoButtons(
                 primary = primary,
-                primaryEnabled = primary != StethoPrimary.LISTEN || (s.stethoAvailable && !s.stethoStarting),
+                // Sin grabación, mientras escucha el botón sigue diciendo Escuchar, apagado: se corta con Parar.
+                primaryEnabled = primary != StethoPrimary.LISTEN || (s.stethoAvailable && !s.stethoStarting && !s.stethoRunning),
                 stopEnabled = s.stethoRunning || s.stethoStarting,
                 remaining = seconds?.let(::recordingRemaining) ?: StethoRecorder.MAX_SECONDS,
                 filters = seconds == null,

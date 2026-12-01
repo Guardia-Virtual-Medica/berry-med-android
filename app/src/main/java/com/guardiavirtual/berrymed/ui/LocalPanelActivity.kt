@@ -99,7 +99,8 @@ class LocalPanelActivity : AppCompatActivity() {
     private var pinNotice = ""
     private var lastRenderAt = 0L
     private var cameraProvider: ProcessCameraProvider? = null
-    private var lensFacing = CameraSelector.LENS_FACING_BACK
+    /** Siempre la frontal de la tablet: el panel no ofrece cambiar de cámara. */
+    private val lensFacing = CameraSelector.LENS_FACING_FRONT
     private lateinit var cameraFreeze: FreezeFrame
     private lateinit var otoscopeFreeze: FreezeFrame
     private lateinit var speeds: Segments
@@ -277,7 +278,7 @@ class LocalPanelActivity : AppCompatActivity() {
                 toast = binding.cameraToast,
                 primary = binding.freezeButton,
                 help = binding.cameraHelp,
-                own = binding.cameraSwitchButton,
+                own = null,
                 discard = binding.cameraDiscardButton,
                 capturesLabel = binding.cameraCapturesLabel,
                 capturesEmpty = binding.cameraCapturesEmpty,
@@ -304,15 +305,6 @@ class LocalPanelActivity : AppCompatActivity() {
             ),
             grab = { otoscope?.snapshot() },
         )
-        binding.cameraSwitchButton.setOnClickListener {
-            lensFacing = if (lensFacing == CameraSelector.LENS_FACING_BACK) {
-                CameraSelector.LENS_FACING_FRONT
-            } else {
-                CameraSelector.LENS_FACING_BACK
-            }
-            cameraFreeze.unfreeze()
-            bindCamera()
-        }
         binding.otoscopePowerButton.setOnClickListener { otoscopePower() }
 
         setUpStethoscope()
@@ -753,6 +745,8 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.volumeUp.setOnClickListener { stepVolume(up = true) }
         showVolume()
         recordingRows = listOf(binding.recording0, binding.recording1, binding.recording2)
+        // Sin grabación disponible no hay lista que mostrar: el fonocardiograma ocupa ese lugar.
+        binding.recordingsArea.visibility = if (PanelUi.RECORDING_AVAILABLE) View.VISIBLE else View.GONE
         recordingRows.forEachIndexed { index, row -> row.root.setOnClickListener { toggleRecording(index) } }
     }
 
@@ -1143,7 +1137,6 @@ class LocalPanelActivity : AppCompatActivity() {
         renderStethoscope(state)
 
         cameraFreeze.setCanFreeze(cameraState == CameraState.LIVE)
-        binding.cameraSwitchButton.isEnabled = cameraState != CameraState.MISSING && !cameraPaused
         binding.cameraMessage.visibility = if (cameraState == CameraState.LIVE) View.GONE else View.VISIBLE
     }
 

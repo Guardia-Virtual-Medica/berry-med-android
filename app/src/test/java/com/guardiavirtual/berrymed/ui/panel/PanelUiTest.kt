@@ -313,13 +313,15 @@ class PanelUiTest {
     }
 
     @Test
-    fun stethoscopePrimaryListensThenRecords() {
+    fun stethoscopePrimaryOnlyListensWhileRecordingIsUnavailable() {
+        assertFalse(PanelUi.RECORDING_AVAILABLE)
         val idle = PanelUi.stethoButtons(snapshot(stethoAvailable = true))
         assertEquals(StethoButtons(StethoPrimary.LISTEN, primaryEnabled = true, stopEnabled = false, remaining = 15, filters = true), idle)
         assertFalse(PanelUi.stethoButtons(snapshot()).primaryEnabled)
         assertFalse(PanelUi.stethoButtons(snapshot(stethoAvailable = true, stethoStarting = true)).primaryEnabled)
         val listening = PanelUi.stethoButtons(snapshot(stethoAvailable = true, stethoRunning = true))
-        assertEquals(StethoButtons(StethoPrimary.RECORD, primaryEnabled = true, stopEnabled = true, remaining = 15, filters = true), listening)
+        // Sin Grabar: mientras escucha sigue en Escuchar, apagado, y se corta con Parar.
+        assertEquals(StethoButtons(StethoPrimary.LISTEN, primaryEnabled = false, stopEnabled = true, remaining = 15, filters = true), listening)
     }
 
     @Test

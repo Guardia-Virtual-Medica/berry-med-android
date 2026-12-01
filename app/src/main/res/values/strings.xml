@@ -235,7 +235,6 @@
     <string name="local_captures_count">Capturas · %1$d</string>
     <string name="local_captures_empty">Todavía no hay capturas</string>
     <string name="local_capture_thumb">Ver la captura de las %1$s</string>
-    <string name="local_camera_switch">Cambiar cámara</string>
     <string name="local_camera_denied">Sin permiso para usar la cámara. Se da en Ajustes, Apps, ONDOCTOR365 Suitcase.</string>
     <string name="local_camera_missing">Esta tablet no tiene esa cámara.</string>
     <string name="local_camera_failed">No se pudo abrir la cámara.</string>
