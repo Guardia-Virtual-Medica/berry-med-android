@@ -313,15 +313,26 @@ class PanelUiTest {
     }
 
     @Test
+    fun heartNoteAsksForAttentionWithLeadsOffOrAnArrhythmia() {
+        assertTrue(PanelUi.heartNoteAlert(snapshot(ecgInfo = EcgInfo(leadOff = true))))
+        assertTrue(PanelUi.heartNoteAlert(snapshot(ecgInfo = EcgInfo(leadOff = false, hrv = "taquicardia"))))
+        assertTrue(PanelUi.heartNoteAlert(snapshot(ecgInfo = EcgInfo(leadOff = false, hrv = "paro"))))
+        assertFalse(PanelUi.heartNoteAlert(snapshot(ecgInfo = EcgInfo(leadOff = false, hrv = "normal"))))
+        assertFalse(PanelUi.heartNoteAlert(snapshot(ecgInfo = EcgInfo(leadOff = false, hrv = "analizando"))))
+        assertFalse(PanelUi.heartNoteAlert(snapshot(ecgInfo = EcgInfo(leadOff = false))))
+    }
+
+    @Test
     fun stethoscopePrimaryOnlyListensWhileRecordingIsUnavailable() {
         assertFalse(PanelUi.RECORDING_AVAILABLE)
         val idle = PanelUi.stethoButtons(snapshot(stethoAvailable = true))
         assertEquals(StethoButtons(StethoPrimary.LISTEN, primaryEnabled = true, stopEnabled = false, remaining = 15, filters = true), idle)
         assertFalse(PanelUi.stethoButtons(snapshot()).primaryEnabled)
-        assertFalse(PanelUi.stethoButtons(snapshot(stethoAvailable = true, stethoStarting = true)).primaryEnabled)
+        // Encendiendo: ya es Parar, para poder cortar la espera.
+        assertEquals(StethoPrimary.STOP, PanelUi.stethoButtons(snapshot(stethoAvailable = true, stethoStarting = true)).primary)
         val listening = PanelUi.stethoButtons(snapshot(stethoAvailable = true, stethoRunning = true))
-        // Sin Grabar: mientras escucha sigue en Escuchar, apagado, y se corta con Parar.
-        assertEquals(StethoButtons(StethoPrimary.LISTEN, primaryEnabled = false, stopEnabled = true, remaining = 15, filters = true), listening)
+        // Sin Grabar: un solo botón, que mientras escucha es Parar.
+        assertEquals(StethoButtons(StethoPrimary.STOP, primaryEnabled = true, stopEnabled = true, remaining = 15, filters = true), listening)
     }
 
     @Test

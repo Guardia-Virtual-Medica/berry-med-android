@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.text.SpannableString
@@ -68,7 +69,6 @@ import com.guardiavirtual.berrymed.ui.panel.Tile
 import com.guardiavirtual.berrymed.ui.panel.Tone
 import com.guardiavirtual.berrymed.ui.panel.panelFormat
 import com.guardiavirtual.berrymed.ui.status.ModeSwitchDialog
-import com.guardiavirtual.berrymed.ui.status.NoWifiNotice
 import com.guardiavirtual.berrymed.ui.status.PanelMode
 import com.guardiavirtual.berrymed.ui.status.StatusPanelActions
 import com.guardiavirtual.berrymed.ui.status.StatusPanelUi
@@ -147,7 +147,6 @@ class LocalPanelActivity : AppCompatActivity() {
 
     /** Los permisos de la app, todos juntos al abrir; los pedidos al usar cada cosa quedan de respaldo. */
     private val permissions = AppPermissionAsker(this) { renderStatus() }
-    private val noWifi = NoWifiNotice(this)
 
     /**
      * El panel lateral se refresca cada medio segundo desde que la pantalla
@@ -227,6 +226,8 @@ class LocalPanelActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Los botones físicos mueven el volumen de medios, el mismo de la barra del panel lateral.
+        volumeControlStream = AudioManager.STREAM_MUSIC
         binding = ActivityLocalPanelBinding.inflate(layoutInflater)
         setContentView(binding.root)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -241,13 +242,16 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.stethoWave.attach(live.stetho)
         // Dos segundos a 500 por segundo: entran dos o tres latidos.
         binding.stethoWave.samplesPerScreen = STETHO_SAMPLES
-        binding.stethoWave.traceColor = getColor(R.color.phono)
+        binding.stethoWave.traceColor = getColor(R.color.viewerTrace)
         binding.stethoWave.traceWidth = PHONO_STROKE_DP * resources.displayMetrics.density
         clipShapes()
 
         binding.enterButton.setOnClickListener { tryUnlock() }
         binding.lockBackButton.setOnClickListener { goHome() }
         binding.finishButton.setOnClickListener { showFinish(true) }
+        binding.contrastButton.setOnClickListener { UiMode.toggle(this) }
+        binding.contrastButton.contentDescription =
+            getString(if (UiMode.isLight(this)) R.string.local_mode_dark else R.string.local_mode_light)
         binding.finishCancel.setOnClickListener { showFinish(false) }
         // Lo mismo que hacía Salir, y a Inicio: finish dispara stopLocal en onPause.
         binding.finishConfirm.setOnClickListener { goHome() }
@@ -321,7 +325,6 @@ class LocalPanelActivity : AppCompatActivity() {
         clock.run()
         // Abierto o en el riel, como se dejó en el kiosco.
         showStatusPanel(runtime().statusPanelOpen)
-        noWifi.start()
         binding.statusPanel.removeCallbacks(statusTick)
         statusTick.run()
         tryUnlock()
@@ -346,7 +349,6 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.ecgPaper.removeCallbacks(frame)
         binding.clock.removeCallbacks(clock)
         binding.statusPanel.removeCallbacks(statusTick)
-        noWifi.stop()
         // Primero la cámara del otoscopio: stopLocal apaga su puerto, y antes tiene que estar suelta.
         releaseOtoscope()
         cameraProvider?.unbindAll()
@@ -362,6 +364,7 @@ class LocalPanelActivity : AppCompatActivity() {
     }
 
     private fun runtime() = (application as BerryMedApp).runtime
+
 
     private fun setUpStatusPanel() {
         val panel = binding.statusPanel
@@ -386,11 +389,8 @@ class LocalPanelActivity : AppCompatActivity() {
         val mode = if (unlocked) PanelMode.LOCAL else PanelMode.LOCAL_LOCKED
         val snapshot = runtime().statusSnapshot()
         binding.statusPanel.render(StatusPanelUi.build(snapshot, mode))
-        // No va arriba de la pantalla de espera, de Finalizar ni del cambio de modo: espera a que se cierren.
-        noWifi.update(
-            connected = snapshot.wifi.connected,
-            blocked = !unlocked || finishOpen || modeDialog?.showing == true,
-        )
+        // Sin el aviso «Sin conexión»: el Panel Local no usa la red y un diálogo taparía los vitales.
+        // El estado del Wi-Fi se ve en el panel lateral.
     }
 
     /**
@@ -635,6 +635,7 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.stethoTile.isActivated = device == PanelDevice.STETHOSCOPE
         binding.cameraTile.isActivated = device == PanelDevice.CAMERA
         if (changed && device != null) binding.stripPaper.restart()
+        if (changed && device == PanelDevice.OTOSCOPE) otoscopeOnOpen()
         updateBack()
         if (unlocked) render(runtime().localSnapshot())
     }
@@ -760,6 +761,8 @@ class LocalPanelActivity : AppCompatActivity() {
                 } else {
                     micPermission.launch(Manifest.permission.RECORD_AUDIO)
                 }
+            StethoPrimary.STOP ->
+                runtime.localStethoStop { text -> runOnUiThread { stethoMessage(text.resolve(this)) } }
             StethoPrimary.RECORD -> stethoMessage(runtime.localStethoRecord().resolve(this))
             StethoPrimary.RECORDING -> stethoMessage(runtime.localStethoStopRecording().resolve(this))
         }
@@ -818,6 +821,18 @@ class LocalPanelActivity : AppCompatActivity() {
         } else {
             otoscopeCameraPermission.launch(Manifest.permission.CAMERA)
         }
+    }
+
+    /**
+     * Abrir el panel del otoscopio lo enciende: el aparato prende solo cuando
+     * recibe los 5 V del puerto, sin tocar su botón ni elegir nada en su
+     * pantalla. Sólo si está apagado y disponible; después de Apagar no se
+     * vuelve a encender hasta abrir el panel otra vez o tocar Encender.
+     */
+    private fun otoscopeOnOpen() {
+        if (!unlocked || otoscope != null) return
+        val s = runtime().localSnapshot()
+        if (s.otoscopeState == OtoscopePower.State.OFF && s.otoscopeAvailable) otoscopePower()
     }
 
     private fun setOtoscopeMessage(text: CharSequence) {
@@ -1004,7 +1019,8 @@ class LocalPanelActivity : AppCompatActivity() {
     }
 
     private fun renderHeader(state: PanelState) {
-        status(binding.ecgSignal, state.signal)
+        // «Sin señal» mientras se mide es para resolver ya: ámbar. En espera, sólo informa.
+        status(binding.ecgSignal, state.signal, faint = if (ecgRunning) R.color.warn else R.color.muted)
         if (ecgRunning) showNoSignal(state.signal.tone == Tone.FAINT || binding.ecgPaper.isFlat())
     }
 
@@ -1015,8 +1031,8 @@ class LocalPanelActivity : AppCompatActivity() {
         }
 
     /** Un texto de estado con su punto, los dos del color del tono. */
-    private fun status(view: TextView, status: Status) {
-        val color = getColor(toneColor(status.tone))
+    private fun status(view: TextView, status: Status, faint: Int = R.color.alarmText) {
+        val color = getColor(if (status.tone == Tone.FAINT) faint else toneColor(status.tone))
         view.text = status.text.resolve(this)
         view.setTextColor(color)
         TextViewCompat.setCompoundDrawableTintList(view, ColorStateList.valueOf(color))
@@ -1026,7 +1042,8 @@ class LocalPanelActivity : AppCompatActivity() {
         Tone.OK -> R.color.ok
         Tone.WARN -> R.color.warn
         Tone.MUTED -> R.color.muted
-        Tone.FAINT -> R.color.faint
+        // Desconectado: el rojo claro del panel lateral, no el gris que casi no se lee.
+        Tone.FAINT -> R.color.alarmText
         Tone.RECORDING -> R.color.recording
     }
 
@@ -1043,6 +1060,8 @@ class LocalPanelActivity : AppCompatActivity() {
     private fun renderVitals(state: PanelState, s: LocalSnapshot) {
         binding.hrValue.text = state.heartRate
         binding.hrNote.text = state.heartNote.resolve(this)
+        // Electrodos sueltos o una arritmia: en ámbar, para que no se pierda debajo del número.
+        binding.hrNote.setTextColor(getColor(if (state.heartNoteAlert) R.color.warn else R.color.text2))
         binding.stripHr.text = getString(R.string.local_strip_hr, state.heartRate)
         binding.spo2Value.text = withSmallUnit(state.saturation.resolve(this))
         binding.pulseValue.text = state.pulse
@@ -1123,11 +1142,18 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.otoscopePowerButton.setText(if (otoscopeIdle) R.string.local_otoscope_on else R.string.local_otoscope_off)
         binding.otoscopePowerButton.isEnabled = s.otoscopeState != OtoscopePower.State.POWERING_OFF &&
             (s.otoscopeAvailable || !otoscopeIdle)
-        // Con imagen de verdad: abrir no alcanza, el otoscopio manda recién cuando se elige «Computer» en su pantalla.
+        // Con imagen de verdad: abrir no alcanza, los primeros cuadros tardan unos segundos más.
         val otoscopeLive = otoscopeOpened && s.otoscopeState == OtoscopePower.State.ON && otoscopeFps != null
         otoscopeFreeze.setCanFreeze(otoscopeLive)
         // Mientras hay imagen el mensaje se va: lo dice el estado del encabezado.
         binding.otoscopeMessage.visibility = if (otoscopeLive) View.GONE else View.VISIBLE
+        // La barra corre mientras enciende o espera la imagen: se ve que la app sigue trabajando.
+        val otoscopeBusy = !otoscopeLive && (
+            s.otoscopeState == OtoscopePower.State.POWERING_PORT ||
+                s.otoscopeState == OtoscopePower.State.WAITING_CAMERA ||
+                s.otoscopeState == OtoscopePower.State.ON
+            )
+        binding.otoscopeProgress.visibility = if (otoscopeBusy) View.VISIBLE else View.GONE
         if (otoscopeIdle && otoscopeText.isEmpty()) {
             binding.otoscopeMessage.setText(if (s.otoscopeAvailable) R.string.local_otoscope_idle else R.string.local_otoscope_missing)
         } else {
@@ -1151,6 +1177,14 @@ class LocalPanelActivity : AppCompatActivity() {
             primary.iconTint = white
             primary.text = getString(R.string.local_stetho_recording, stetho.remaining)
             primary.setIconResource(R.drawable.ic_fiber_manual_record)
+        } else if (stetho.primary == StethoPrimary.STOP) {
+            // Parar: el mismo botón, sin el azul de la acción principal, para que se vea que ya está escuchando.
+            val text = ColorStateList.valueOf(getColor(R.color.text))
+            primary.backgroundTintList = ColorStateList.valueOf(getColor(R.color.line3))
+            primary.setTextColor(text)
+            primary.iconTint = text
+            primary.setText(R.string.local_stetho_stop)
+            primary.setIconResource(R.drawable.ic_stop)
         } else {
             val text = ContextCompat.getColorStateList(this, R.color.panel_primary_text)
             primary.backgroundTintList = ContextCompat.getColorStateList(this, R.color.panel_primary_bg)
@@ -1161,6 +1195,8 @@ class LocalPanelActivity : AppCompatActivity() {
             primary.setIconResource(if (listen) R.drawable.ic_hearing else R.drawable.ic_mic)
         }
         binding.stethoStopButton.isEnabled = stetho.stopEnabled
+        // Con un solo botón que alterna, el Parar aparte sobra.
+        binding.stethoStopButton.visibility = if (PanelUi.RECORDING_AVAILABLE) View.VISIBLE else View.GONE
 
         filterSegments.select(state.stethoFilter.ordinal)
         filterSegments.setEnabled(stetho.filters)
@@ -1204,6 +1240,6 @@ class LocalPanelActivity : AppCompatActivity() {
 
         /** La fila de la toolbar del ECG: 63 dp sola (más el borde de la tarjeta), 46 dp arriba de los segmentados. */
         private const val TOOLBAR_SINGLE_DP = 63
-        private const val TOOLBAR_ROW_DP = 46
+        private const val TOOLBAR_ROW_DP = 50
     }
 }

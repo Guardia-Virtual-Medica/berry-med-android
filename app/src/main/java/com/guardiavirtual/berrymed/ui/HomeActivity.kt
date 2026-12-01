@@ -3,6 +3,7 @@ package com.guardiavirtual.berrymed.ui
 
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -73,6 +74,8 @@ class HomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Android 12 o menos: sin idioma elegido, español (en 13 o más lo fija BerryMedApp).
         AppLocale.ensureChosen()
+        // Los botones físicos mueven el volumen de medios, el mismo de la barra del panel lateral.
+        volumeControlStream = AudioManager.STREAM_MUSIC
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.homeRoot.padForSystemBars()
@@ -89,6 +92,9 @@ class HomeActivity : AppCompatActivity() {
         binding.languageButton.setText(language.nativeName)
         binding.languageButton.contentDescription = getString(R.string.language_button, getString(language.nativeName))
         binding.languageButton.setOnClickListener { pickLanguage() }
+        binding.contrastButton.setOnClickListener { UiMode.toggle(this) }
+        binding.contrastButton.contentDescription =
+            getString(if (UiMode.isLight(this)) R.string.local_mode_dark else R.string.local_mode_light)
 
         binding.pinLayer.setOnClickListener { showPin(null) }
         binding.pinBackButton.setOnClickListener { showPin(null) }
