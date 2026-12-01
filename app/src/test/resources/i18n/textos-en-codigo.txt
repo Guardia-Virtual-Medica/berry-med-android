@@ -7,6 +7,7 @@
 audio/AudioPick.kt	Logitech
 audio/StethoscopeLink.kt	, sin auriculares
 audio/StethoscopeLink.kt	, suena por {} ({})
+audio/StethoscopeLink.kt	altavoz de la tablet
 audio/StethoscopeLink.kt	auricular USB
 audio/StethoscopeLink.kt	jack de la tablet
 config/BerryConfig.kt	USB Audio

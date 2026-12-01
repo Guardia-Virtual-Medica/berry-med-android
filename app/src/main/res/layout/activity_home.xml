@@ -94,6 +94,19 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
+                <!-- Claro u oscuro, para toda la app: al lado del idioma. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/contrastButton"
+                    style="@style/Panel.Button"
+                    android:layout_width="56dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="12dp"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    app:icon="@drawable/ic_contrast"
+                    app:iconGravity="textStart"
+                    app:iconPadding="0dp" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/languageButton"
                     style="@style/Panel.Button"
@@ -149,7 +162,8 @@
                 <ImageView
                     style="@style/HomeCardIcon"
                     android:backgroundTint="@color/local_icon"
-                    android:src="@drawable/ic_stethoscope" />
+                    android:src="@drawable/ic_stethoscope"
+                    app:tint="@android:color/white" />
 
                 <Space
                     android:layout_width="0dp"

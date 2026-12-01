@@ -174,6 +174,8 @@
     <string name="local_pin_wrong">PIN incorreto</string>
     <string name="local_pin_loading">Carregando as configurações…</string>
     <string name="local_session_waiting">Há uma consulta enviando: o Painel Local aguarda até ela terminar.</string>
+    <string name="local_mode_light">Mudar para o modo claro</string>
+    <string name="local_mode_dark">Mudar para o modo escuro</string>
     <string name="local_finish">Finalizar</string>
     <string name="local_finish_title">Finalizar a sessão?</string>
     <string name="local_finish_body">O ECG é parado e o otoscópio e a câmera são desligados. As capturas e gravações desta sessão são descartadas.</string>
@@ -227,8 +229,8 @@
     <string name="local_otoscope_off">Desligar</string>
     <string name="local_otoscope_idle">Otoscópio desligado. Toque em Ligar.</string>
     <string name="local_otoscope_missing">Otoscópio desconectado.</string>
-    <string name="local_otoscope_starting">Ligando…</string>
-    <string name="local_otoscope_pick_computer">Ligue o otoscópio e escolha “Computer” na tela dele.</string>
+    <string name="local_otoscope_starting">Ligando o otoscópio…</string>
+    <string name="local_otoscope_pick_computer">Aguardando a imagem do otoscópio…</string>
     <string name="local_otoscope_done">Otoscópio desligado</string>
     <string name="local_otoscope_denied">O otoscópio precisa da permissão da câmera. Conceda em Configurações, Apps, ONDOCTOR365 Suitcase.</string>
     <string name="local_stetho_listen">Ouvir</string>
@@ -262,6 +264,7 @@
     <string name="status_to_remote">Mudar para o ONDOCTOR365</string>
     <string name="status_back_to_remote">Voltar ao ONDOCTOR365</string>
     <string name="status_devices">Dispositivos</string>
+    <string name="status_volume">Volume</string>
     <string name="status_call_audio">Som</string>
     <string name="status_headset">Fone</string>
     <string name="status_speaker">Alto-falante</string>
@@ -396,7 +399,7 @@
     <string name="status_device_hub">Hub USB</string>
     <string name="status_call_help_no_jack">Sem fone no conector: a chamada vai pelo alto-falante e o estetoscópio não toca.</string>
     <string name="status_call_help_headset">Tudo toca pelo fone de ouvido.</string>
-    <string name="status_call_help_speaker">A chamada vai pelo alto-falante e pelo microfone do tablet. O estetoscópio continua no fone de ouvido.</string>
+    <string name="status_call_help_speaker">A chamada e o estetoscópio saem pelo alto-falante. Se der microfonia, abaixe o volume.</string>
     <string name="status_mode_blocked">Há uma consulta em andamento. Encerre-a para mudar.</string>
     <string name="local_signal_none">Sem sinal</string>
     <string name="local_signal_weak">Sinal fraco</string>
@@ -525,11 +528,11 @@
     <string name="rt_otoscope_busy" tools:ignore="Typos">O otoscópio está ligando ou desligando: aguarde um momento.</string>
     <string name="rt_otoscope_on_failed">Não foi possível ligar: %1$s</string>
     <string name="rt_otoscope_powering">Ligando…</string>
-    <string name="rt_otoscope_waiting_camera">Aguardando a câmera…</string>
+    <string name="rt_otoscope_waiting_camera">Procurando o otoscópio…</string>
     <string name="rt_otoscope_no_hub_waiting">Sem YKUSH3: tentando diretamente. Aguardando a câmera…</string>
     <string name="rt_otoscope_opening">Abrindo a imagem…</string>
     <string name="rt_otoscope_permission">Falta aceitar a permissão USB do otoscópio: aceite o pedido que aparecer ou, se não aparecer, toque em “Pedir permissão USB” no ONDOCTOR365 Suitcase. Depois, toque em Ligar outra vez.</string>
-    <string name="rt_otoscope_missing">O otoscópio não aparece como câmera.</string>
+    <string name="rt_otoscope_missing">O otoscópio não respondeu. Verifique o cabo e toque em Ligar.</string>
     <string name="rt_tele_local_open">o Painel Local está aberto</string>
     <string name="rt_tele_camera_permission">falta a permissão da câmera: abra o ONDOCTOR365 Suitcase e aceite-a</string>
     <string name="rt_tele_microphone_permission">falta a permissão do microfone: abra o ONDOCTOR365 Suitcase e aceite-a</string>

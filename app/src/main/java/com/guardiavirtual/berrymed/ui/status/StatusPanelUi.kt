@@ -122,7 +122,7 @@ object StatusPanelUi {
             countTone = countTone(rows),
             jackPresent = s.jackPresent,
             callRoute = route,
-            callHelp = callHelp(route, s.jackPresent),
+            callHelp = callHelp(route, s.jackPresent, speakerChosen = s.callAudioChoice == CALL_AUDIO_SPEAKER),
         )
     }
 
@@ -268,7 +268,9 @@ object StatusPanelUi {
      * estetoscopio sigue sólo en el auricular: por el parlante se acopla
      * ([com.guardiavirtual.berrymed.audio.AudioPick.stethoOutput]).
      */
-    fun callHelp(route: CallRoute, jackPresent: Boolean): Txt = when {
+    fun callHelp(route: CallRoute, jackPresent: Boolean, speakerChosen: Boolean = false): Txt = when {
+        // Altavoz elegido a propósito: todo por el parlante, también el estetoscopio.
+        speakerChosen -> txt(R.string.status_call_help_speaker)
         !jackPresent -> txt(R.string.status_call_help_no_jack)
         route == CallRoute.HEADSET -> txt(R.string.status_call_help_headset)
         else -> txt(R.string.status_call_help_speaker)

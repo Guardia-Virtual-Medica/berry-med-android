@@ -503,7 +503,7 @@ class LiveKitBackend(
         private const val CLOSE_TIMEOUT_MS = 5_000L
         private const val FIRST_FRAME_TIMEOUT_MS = 5_000L
         private const val POLL_MS = 250L
-        private const val OTOSCOPE_WAIT_NANOS = 8L * 1_000_000_000L
+        private const val OTOSCOPE_WAIT_NANOS = 30L * 1_000_000_000L
         private const val CAMERA2_GRACE_NANOS = 2L * 1_000_000_000L
         private const val STETHO_WAIT_NANOS = 5L * 1_000_000_000L
     }

@@ -95,9 +95,10 @@ data class VideoButtons(
  * El botón principal del estetoscopio: Escuchar cuando no escucha, Grabar
  * 15 s mientras escucha y "Grabando… N s" mientras graba (tocarlo corta y
  * guarda). Con [PanelUi.RECORDING_AVAILABLE] en falso nunca pasa a Grabar:
- * mientras escucha queda en Escuchar, deshabilitado.
+ * es un solo botón que alterna entre Escuchar y Parar (STOP), sin el botón
+ * Parar aparte.
  */
-enum class StethoPrimary { LISTEN, RECORD, RECORDING }
+enum class StethoPrimary { LISTEN, STOP, RECORD, RECORDING }
 
 /**
  * Los botones del estetoscopio. [remaining] son los segundos que le quedan
@@ -132,6 +133,8 @@ data class PanelState(
     val heartRate: String,
     /** Debajo de la FC: electrodos sueltos o la arritmia; vacío si no hay nada que decir. */
     val heartNote: Txt,
+    /** La nota de la FC pide atención: electrodos sueltos o una arritmia que no es «normal». */
+    val heartNoteAlert: Boolean = false,
     val saturation: Txt,
     val pulse: String,
     val respiration: String,
@@ -173,6 +176,7 @@ class PanelUi(private val format: PanelFormat) {
             signal = signal(s),
             heartRate = format.value(s.vitals.heartRate),
             heartNote = heartNote(s),
+            heartNoteAlert = heartNoteAlert(s),
             saturation = PanelFormat.percent(saturation),
             pulse = pulse,
             respiration = format.value(s.vitals.respRate),
@@ -305,12 +309,13 @@ class PanelUi(private val format: PanelFormat) {
             val primary = when {
                 seconds != null -> StethoPrimary.RECORDING
                 s.stethoRunning && RECORDING_AVAILABLE -> StethoPrimary.RECORD
+                // Sin grabación, un solo botón: mientras enciende o escucha, es Parar.
+                !RECORDING_AVAILABLE && (s.stethoRunning || s.stethoStarting) -> StethoPrimary.STOP
                 else -> StethoPrimary.LISTEN
             }
             return StethoButtons(
                 primary = primary,
-                // Sin grabación, mientras escucha el botón sigue diciendo Escuchar, apagado: se corta con Parar.
-                primaryEnabled = primary != StethoPrimary.LISTEN || (s.stethoAvailable && !s.stethoStarting && !s.stethoRunning),
+                primaryEnabled = primary != StethoPrimary.LISTEN || (s.stethoAvailable && !s.stethoStarting),
                 stopEnabled = s.stethoRunning || s.stethoStarting,
                 remaining = seconds?.let(::recordingRemaining) ?: StethoRecorder.MAX_SECONDS,
                 filters = seconds == null,
@@ -353,6 +358,13 @@ class PanelUi(private val format: PanelFormat) {
         fun heartNote(s: LocalSnapshot): Txt = when {
             s.ecgInfo.leadOff == true -> LEADS_OFF
             else -> PanelFormat.arrhythmia(s.ecgInfo.hrv) ?: NOTHING
+        }
+
+        /** Electrodos sueltos, o una arritmia informada por la plaqueta que no es «normal» ni «analizando». */
+        fun heartNoteAlert(s: LocalSnapshot): Boolean {
+            if (s.ecgInfo.leadOff == true) return true
+            val hrv = s.ecgInfo.hrv
+            return !hrv.isNullOrBlank() && hrv != PanelFormat.ARRHYTHMIA_ANALYZING && hrv != PanelFormat.ARRHYTHMIA_NORMAL
         }
 
         fun temperature(s: LocalSnapshot, format: PanelFormat, zone: ZoneId = ZoneId.systemDefault()): TempCard {

@@ -129,6 +129,9 @@ class AudioPickTest {
     fun withoutHeadphonesTheStethoscopeNeverUsesTheSpeakerNorTheAdapter() {
         assertNull(AudioPick.stethoOutput(listOf(speaker, adapter), "H390"))
         assertNull(AudioPick.stethoOutput(listOf(speaker), "H390"))
+        // Con Altavoz elegido en Sonido sí va al parlante, aunque haya otra salida.
+        assertEquals(speaker.id, AudioPick.stethoOutput(listOf(speaker, adapter), "H390", speaker = true)?.id)
+        assertNull(AudioPick.stethoOutput(listOf(adapter), "H390", speaker = true))
         assertNull(AudioPick.stethoOutput(listOf(adapter), "H390"))
         // El micrófono del jack es una entrada: no es por dónde suena.
         assertNull(AudioPick.stethoOutput(listOf(wiredHeadsetMic, speaker), "H390"))

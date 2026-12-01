@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        El modo claro del Panel Local, para leer con mucha luz. Los mismos
+        nombres que el oscuro (values/colors.xml): acá sólo cambian los valores.
+        Los textos y los colores de cada parámetro son más oscuros que en el
+        modo oscuro para mantener el contraste sobre blanco (4,5:1 o más).
+        Vale para toda la app cuando se elige claro en Inicio o en el Panel
+        Local (ver UiMode); por defecto la app sigue en oscuro.
+    -->
+    <color name="bg">#EEF1F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface2">#E6EBF1</color>
+    <color name="surfaceActive">#E1ECFB</color>
+    <color name="dialog">#FFFFFF</color>
+    <color name="line">#D5DCE4</color>
+    <color name="line2">#C2CBD6</color>
+    <color name="line3">#8F9BAA</color>
+    <color name="dashed">#A9B4C0</color>
+    <color name="text">#0B0F14</color>
+    <color name="text2">#1E2731</color>
+    <color name="body">#34404D</color>
+    <color name="muted">#4B5764</color>
+    <color name="faint">#6B7784</color>
+    <color name="ecgBg">#FFFFFF</color>
+    <color name="gridMajor">#F1BDBD</color>
+    <color name="gridMinor">#FBE3E3</color>
+    <color name="statusBg">#E3ECF6</color>
+    <color name="statusEdge">#3C78A8</color>
+    <color name="scrim">#99101820</color>
+    <color name="ripple">#1F000000</color>
+
+    <color name="ecg">#0A6B33</color>
+    <color name="spo2">#075E78</color>
+    <color name="resp">#7A5800</color>
+    <color name="pa">#4F35B5</color>
+    <color name="temp">#A84400</color>
+    <color name="phono">#1A56B0</color>
+
+    <color name="primary">#1259C3</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="recording">#B3261E</color>
+    <color name="alarm">#C62828</color>
+    <color name="alarmPressed">#A31F1F</color>
+    <color name="alarmBg">#FBE4E4</color>
+    <color name="alarmText">#A8201A</color>
+    <color name="warn">#8A4F00</color>
+    <color name="ok">#0A6B33</color>
+</resources>
