@@ -16,10 +16,13 @@ net/MetricsPoster.kt	sin intento
 net/WifiState.kt	<unknown ssid>
 otoscope/CameraXOtoscope.kt	por Camera2
 otoscope/CameraXOtoscopeFrames.kt	por Camera2
+otoscope/OtoscopeReconnect.kt	dejó de mandar imagen
+otoscope/OtoscopeReconnect.kt	se reconectó
 otoscope/UvcHandle.kt	cadencia a elección de la cámara
 otoscope/UvcOtoscope.kt	por UVC
 otoscope/UvcOtoscopeFrames.kt	por UVC
 protocol/Pm6750Protocol.kt	rango {}-{} para modo {}; se ignora.
+service/FileLog.kt	yyyy-MM-dd HH:mm:ss.SSS
 service/TotemRuntime.kt	Pusher
 service/TotemRuntime.kt	evento stop
 service/TotemRuntime.kt	fin de la toma de signos
@@ -29,6 +32,8 @@ service/TotemRuntime.kt	puertos en reposo
 service/TotemRuntime.kt	se abrió el Panel Local
 tele/KioskUrls.kt	TeleCredentials(serverUrl={}, token=…)
 tele/LiveKitBackend.kt	access_token=…
+tele/LiveKitBackend.kt	no se pudo leer
+tele/LiveKitBackend.kt	sin equipo
 tele/TeleStreamer.kt	(sin nombre)
 tele/TeleStreamer.kt	cortar la prueba
 tele/TeleStreamer.kt	el kiosco volvió al inicio
