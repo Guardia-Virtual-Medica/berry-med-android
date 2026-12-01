@@ -12,6 +12,7 @@ import com.guardiavirtual.berrymed.R
 import com.guardiavirtual.berrymed.config.BerryConfig
 import com.guardiavirtual.berrymed.i18n.Txt
 import com.guardiavirtual.berrymed.i18n.txt
+import com.guardiavirtual.berrymed.audio.StethoDsp
 import com.guardiavirtual.berrymed.otoscope.CameraXOtoscopeFrames
 import com.guardiavirtual.berrymed.otoscope.OtoscopeFrames
 import com.guardiavirtual.berrymed.otoscope.OtoscopePower
@@ -40,6 +41,7 @@ import io.livekit.android.room.track.VideoCaptureParameter
 import io.livekit.android.room.track.VideoEncoding
 import io.livekit.android.room.track.video.VideoFrameCapturer
 import io.livekit.android.ConnectOptions
+import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -434,7 +436,40 @@ class LiveKitBackend(
         }
         val sourceName = if (audioSource == MediaRecorder.AudioSource.UNPROCESSED) "UNPROCESSED" else "MIC"
         log("[TELE] Estetoscopio por ${input.productName} ($sourceName, filtro Amplio, $AUDIO_BITRATE bps, sin DTX)")
+        watchStethoscope(track)
         return null
+    }
+
+    /**
+     * Mientras [track] siga publicada, deja en el registro cada 5 s el nivel
+     * que entra del estetoscopio y qué está grabando Android para la app (el
+     * estetoscopio y el micrófono de la videollamada, de qué equipo y si los
+     * silencia): con eso se sabe desde la tablet si al médico le sale sonido.
+     */
+    private fun watchStethoscope(track: LocalAudioTrack) {
+        thread(name = "berry-tele-steth-log", isDaemon = true) {
+            var peak = 0
+            var ticks = 0
+            while (audioTrack === track) {
+                try {
+                    Thread.sleep(STETHO_LOG_TICK_MS)
+                } catch (_: InterruptedException) {
+                    return@thread
+                }
+                peak = maxOf(peak, StethoDsp.levelPercent(dsp.level))
+                if (++ticks < STETHO_LOG_TICKS) continue
+                val recording = try {
+                    audio.activeRecordingConfigurations.joinToString("; ") {
+                        "${it.audioDevice?.productName ?: "sin equipo"}${if (Build.VERSION.SDK_INT >= 29 && it.isClientSilenced) " (silenciada)" else ""}"
+                    }.ifEmpty { "nada" }
+                } catch (_: Exception) {
+                    "no se pudo leer"
+                }
+                if (audioTrack === track) log("[TELE] Estetoscopio: nivel máximo $peak % en ${STETHO_LOG_TICK_MS * STETHO_LOG_TICKS / 1000} s. Grabando: $recording")
+                peak = 0
+                ticks = 0
+            }
+        }
     }
 
     private fun releaseStethoscope() {
@@ -530,5 +565,9 @@ class LiveKitBackend(
         private const val OTOSCOPE_WAIT_NANOS = 30L * 1_000_000_000L
         private const val CAMERA2_GRACE_NANOS = 2L * 1_000_000_000L
         private const val STETHO_WAIT_NANOS = 5L * 1_000_000_000L
+
+        /** El nivel del estetoscopio se mira cada medio segundo y se anota el máximo cada 5 s. */
+        private const val STETHO_LOG_TICK_MS = 500L
+        private const val STETHO_LOG_TICKS = 10
     }
 }
