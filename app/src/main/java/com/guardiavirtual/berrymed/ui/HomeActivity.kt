@@ -3,6 +3,7 @@ package com.guardiavirtual.berrymed.ui
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.media.AudioManager
 import android.os.Bundle
 import android.view.View
@@ -70,8 +71,13 @@ class HomeActivity : AppCompatActivity() {
         super.attachBaseContext(UiScale.scaled(AppLocale.wrap(newBase)))
     }
 
+    private var nightMask = 0
+    private var started = false
+    private var staleColors = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        nightMask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         // Android 12 o menos: sin idioma elegido, español (en 13 o más lo fija BerryMedApp).
         AppLocale.ensureChosen()
         // Los botones físicos mueven el volumen de medios, el mismo de la barra del panel lateral.
@@ -93,6 +99,8 @@ class HomeActivity : AppCompatActivity() {
         binding.languageButton.contentDescription = getString(R.string.language_button, getString(language.nativeName))
         binding.languageButton.setOnClickListener { pickLanguage() }
         binding.contrastButton.setOnClickListener { UiMode.toggle(this) }
+        // El dibujo es a dónde lleva: la luna pasa a oscuro, el sol a claro.
+        binding.contrastButton.setIconResource(if (UiMode.isLight(this)) R.drawable.ic_mode_moon else R.drawable.ic_mode_sun)
         binding.contrastButton.contentDescription =
             getString(if (UiMode.isLight(this)) R.string.local_mode_dark else R.string.local_mode_light)
 
@@ -109,8 +117,28 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Claro u oscuro cambió. Con Inicio a la vista se rearma ya, con los
+     * colores nuevos. Si está por detrás (el botón se tocó en el Panel Local)
+     * se rearma recién al volver: el manifest pide `uiMode` para que Android
+     * no lo haga en el momento, que demoraba el cambio de la pantalla que sí
+     * se está mirando.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val night = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (night == nightMask) return
+        nightMask = night
+        if (started) recreate() else staleColors = true
+    }
+
     override fun onStart() {
         super.onStart()
+        started = true
+        if (staleColors) {
+            staleColors = false
+            recreate()
+        }
         // Abierto o en el riel, como se dejó en el kiosco o en el Panel Local.
         binding.statusPanel.setOpen(runtime().statusPanelOpen)
         binding.statusPanel.removeCallbacks(statusTick)
@@ -135,6 +163,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        started = false
         // Al volver, Inicio está limpio: sin el PIN abierto ni a medio escribir.
         showPin(null)
         binding.statusPanel.removeCallbacks(statusTick)

@@ -103,7 +103,7 @@
                     android:layout_marginEnd="12dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
-                    app:icon="@drawable/ic_contrast"
+                    app:icon="@drawable/ic_mode_sun"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp" />
 

@@ -4,6 +4,7 @@ package com.guardiavirtual.berrymed.ui
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -93,6 +94,9 @@ class KioskActivity : AppCompatActivity() {
     private var webView: WebView? = null
     /** El lado izquierdo: el WebView, `empty`, `offline` y la esquina. El panel lateral queda afuera. */
     private lateinit var root: FrameLayout
+    /** [root] y el panel lateral, uno al lado del otro. */
+    private lateinit var frame: LinearLayout
+    private var nightMask = 0
     private lateinit var statusPanel: StatusPanelView
     private var modeDialog: ModeSwitchDialog? = null
     private var homeDialog: AlertDialog? = null
@@ -141,24 +145,14 @@ class KioskActivity : AppCompatActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         ContextCompat.startForegroundService(this, Intent(this, MonitorService::class.java))
-        root = FrameLayout(this).apply { setBackgroundColor(getColor(R.color.bg)) }
-        statusPanel = buildStatusPanel()
-        setContentView(
-            LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                setBackgroundColor(getColor(R.color.bg))
-                addView(root, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-                addView(statusPanel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            },
-        )
-        empty = buildEmptyView()
-        root.addView(empty)
-        offline = buildOfflineView()
-        // Arriba del WebView y debajo de la esquina: los cinco toques siguen andando con ella puesta.
-        root.addView(offline)
-        otoscopeNotice = buildOtoscopeNotice()
-        root.addView(otoscopeNotice)
-        root.addView(buildCorner())
+        root = FrameLayout(this)
+        frame = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(root, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        }
+        setContentView(frame)
+        buildChrome()
+        nightMask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -222,6 +216,53 @@ class KioskActivity : AppCompatActivity() {
         }
         webView = null
         super.onDestroy()
+    }
+
+    /**
+     * Claro u oscuro cambió con el kiosco abierto por detrás (se elige en
+     * Inicio o en el Panel Local). El manifest pide `uiMode` para que Android
+     * no rearme esta pantalla: rearmarla es recargar la página, y arrancar y
+     * parar el kiosco de paso prende y apaga los puertos. Acá se vuelve a
+     * armar sólo lo de Berry Med, con los colores nuevos; el WebView no se toca.
+     */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val night = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        if (night == nightMask) return
+        nightMask = night
+        buildChrome()
+        statusPanel.setOpen(runtime().statusPanelOpen)
+        renderStatus()
+    }
+
+    /**
+     * Todo lo que no es la página: los fondos, el panel lateral, «sin
+     * configurar», «sin conexión», el cartel del otoscopio y la esquina. Se
+     * arma al abrir y de nuevo al cambiar entre claro y oscuro, conservando
+     * qué estaba a la vista.
+     */
+    private fun buildChrome() {
+        val emptyShown = if (::empty.isInitialized) empty.visibility else null
+        val offlineShown = if (::offline.isInitialized) offline.visibility else null
+        root.setBackgroundColor(getColor(R.color.bg))
+        frame.setBackgroundColor(getColor(R.color.bg))
+        for (i in root.childCount - 1 downTo 0) {
+            val child = root.getChildAt(i)
+            if (child !== webView) root.removeViewAt(i)
+        }
+        if (::statusPanel.isInitialized) frame.removeView(statusPanel)
+        statusPanel = buildStatusPanel()
+        frame.addView(statusPanel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        empty = buildEmptyView()
+        emptyShown?.let { empty.visibility = it }
+        root.addView(empty)
+        offline = buildOfflineView()
+        offlineShown?.let { offline.visibility = it }
+        // Arriba del WebView y debajo de la esquina: los cinco toques siguen andando con ella puesta.
+        root.addView(offline)
+        otoscopeNotice = buildOtoscopeNotice()
+        root.addView(otoscopeNotice)
+        root.addView(buildCorner())
     }
 
     private fun runtime() = (application as BerryMedApp).runtime

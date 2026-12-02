@@ -250,6 +250,8 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.lockBackButton.setOnClickListener { goHome() }
         binding.finishButton.setOnClickListener { showFinish(true) }
         binding.contrastButton.setOnClickListener { UiMode.toggle(this) }
+        // El dibujo es a dónde lleva: la luna pasa a oscuro, el sol a claro.
+        binding.contrastButton.setIconResource(if (UiMode.isLight(this)) R.drawable.ic_mode_moon else R.drawable.ic_mode_sun)
         binding.contrastButton.contentDescription =
             getString(if (UiMode.isLight(this)) R.string.local_mode_dark else R.string.local_mode_light)
         binding.finishCancel.setOnClickListener { showFinish(false) }

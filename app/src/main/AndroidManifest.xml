@@ -84,7 +84,7 @@
         -->
         <activity
             android:name=".ui.HomeActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
@@ -119,7 +119,7 @@
         -->
         <activity
             android:name=".ui.KioskActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize|uiMode"
             android:excludeFromRecents="false"
             android:exported="true"
             android:launchMode="singleTask"
