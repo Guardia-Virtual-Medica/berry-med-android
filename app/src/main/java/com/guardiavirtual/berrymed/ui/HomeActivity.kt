@@ -99,7 +99,7 @@ class HomeActivity : AppCompatActivity() {
         binding.languageButton.setText(language.nativeName)
         binding.languageButton.contentDescription = getString(R.string.language_button, getString(language.nativeName))
         binding.languageButton.setOnClickListener { pickLanguage() }
-        binding.contrastButton.setOnClickListener { SoftSwitch.run(this) { UiMode.toggle(this) } }
+        binding.contrastButton.setOnClickListener { SoftSwitch.run(this, skeleton()) { UiMode.toggle(this) } }
         // El dibujo es a dónde lleva: la luna pasa a oscuro, el sol a claro.
         binding.contrastButton.setIconResource(if (UiMode.isLight(this)) R.drawable.ic_mode_moon else R.drawable.ic_mode_sun)
         binding.contrastButton.contentDescription =
@@ -173,6 +173,13 @@ class HomeActivity : AppCompatActivity() {
 
     private fun runtime() = (application as BerryMedApp).runtime
 
+    /** La silueta de Inicio para la tapa de [SoftSwitch]: las tres tarjetas, el título, los botones y el panel lateral. */
+    private fun skeleton(): Skeleton = Skeleton.of(
+        binding.homeRoot,
+        cards = listOf(binding.homeOndoctor, binding.homeLocal, binding.homeConfig),
+        blocks = listOf(binding.statusPanel, binding.pinLayer),
+    )
+
     /** Wi-Fi, dispositivos y sonido, como en las otras pantallas; sin Modo ni casita: es Inicio. */
     private fun setUpStatusPanel() {
         val panel = binding.statusPanel
@@ -215,7 +222,7 @@ class HomeActivity : AppCompatActivity() {
             languageDialog = null
             val now = runtime().statusSnapshot()
             if (picked != AppLocale.current() && LanguageSwitch.blocked(now.sessionActive, now.teleInRoom) == null) {
-                SoftSwitch.run(this) { AppLocale.set(picked) }
+                SoftSwitch.run(this, skeleton()) { AppLocale.set(picked) }
             }
         }
     }

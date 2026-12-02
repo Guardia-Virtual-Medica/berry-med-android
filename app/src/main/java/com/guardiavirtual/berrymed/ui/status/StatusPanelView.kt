@@ -46,20 +46,18 @@ class StatusPanelView @JvmOverloads constructor(
     var open: Boolean = true
         private set
 
-    var onSwitchMode: () -> Unit = {}
     var onAudioChoice: (String) -> Unit = {}
     /** Tocar la fila del Wi-Fi (o su ícono en el riel) o una fila que dice «Falta permiso». */
     var onAction: (StatusAction) -> Unit = {}
     var onToggle: (open: Boolean) -> Unit = {}
-    /** La casita, en el panel y en el riel: ir a Inicio. Qué pedir antes lo decide la pantalla. */
+    /** «Volver al inicio» en el panel y la casita del riel: a las tres tarjetas. Qué pedir antes lo decide la pantalla. */
     var onHome: () -> Unit = {}
 
     init {
         panel.closeButton.setOnClickListener { toggle(false) }
         rail.root.setOnClickListener { toggle(true) }
         rail.openButton.setOnClickListener { toggle(true) }
-        panel.modeButton.setOnClickListener { onSwitchMode() }
-        panel.homeButton.setOnClickListener { onHome() }
+        panel.modeButton.setOnClickListener { onHome() }
         rail.railHome.setOnClickListener { onHome() }
         // Con red o sin red: abre el panel de Wi-Fi, o pide la ubicación si es lo que falta.
         panel.wifiArea.setOnClickListener { state?.wifi?.let { onAction(it.action) } }
@@ -158,12 +156,11 @@ class StatusPanelView @JvmOverloads constructor(
     }
 
     private fun renderMode(s: StatusPanelState) {
-        // En Inicio no hay modo ni casita: ya se está ahí.
+        // En Inicio no hay modo ni «Volver al inicio»: ya se está ahí.
         val home = s.mode == PanelMode.HOME
         val shown = if (home) View.GONE else View.VISIBLE
         panel.modeSection.visibility = shown
         panel.modeDivider.visibility = shown
-        panel.homeButton.visibility = shown
         rail.railMode.visibility = shown
         rail.railHomeBox.visibility = shown
         if (home) return
@@ -183,17 +180,11 @@ class StatusPanelView @JvmOverloads constructor(
                 PanelMode.HOME -> R.string.status_local_sub
             },
         )
-        panel.modeButtonText.setText(
-            when (s.mode) {
-                PanelMode.REMOTE -> R.string.status_to_local
-                PanelMode.LOCAL -> R.string.status_to_remote
-                PanelMode.LOCAL_LOCKED -> R.string.status_back_to_remote
-                PanelMode.HOME -> R.string.status_to_local
-            },
-        )
+        // De ONDOCTOR365 o del Panel Local se vuelve siempre a las tarjetas, nunca de uno al otro.
+        panel.modeButtonText.setText(R.string.status_back_home)
         val blocked = s.modeBlocked
         panel.modeButton.isEnabled = blocked == null
-        panel.modeButtonIcon.setImageResource(if (blocked == null) R.drawable.ic_swap_horiz else R.drawable.ic_lock)
+        panel.modeButtonIcon.setImageResource(if (blocked == null) R.drawable.ic_home else R.drawable.ic_lock)
         panel.modeBlocked.visibility = if (blocked == null) View.GONE else View.VISIBLE
         panel.modeBlockedText.text = blocked?.resolve(context).orEmpty()
     }

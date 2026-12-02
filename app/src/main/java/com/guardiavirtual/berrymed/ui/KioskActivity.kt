@@ -2,6 +2,10 @@
 package com.guardiavirtual.berrymed.ui
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
@@ -20,6 +24,9 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.View
+import com.guardiavirtual.berrymed.ui.status.WifiPanel
+import com.guardiavirtual.berrymed.net.WifiState
+import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
@@ -51,7 +58,6 @@ import com.guardiavirtual.berrymed.i18n.resolve
 import com.guardiavirtual.berrymed.service.MonitorService
 import com.guardiavirtual.berrymed.service.TotemRuntime
 import com.guardiavirtual.berrymed.tele.KioskUrls
-import com.guardiavirtual.berrymed.ui.status.ModeSwitchDialog
 import com.guardiavirtual.berrymed.ui.status.NoWifiNotice
 import com.guardiavirtual.berrymed.ui.status.PanelMode
 import com.guardiavirtual.berrymed.ui.status.StatusPanelActions
@@ -100,12 +106,11 @@ class KioskActivity : AppCompatActivity() {
     private var nightMask = 0
     private var languageTags = ""
     private lateinit var statusPanel: StatusPanelView
-    private var modeDialog: ModeSwitchDialog? = null
     private var homeDialog: AlertDialog? = null
     private val permissions = AppPermissionAsker(this)
     private val noWifi = NoWifiNotice(this)
     private lateinit var empty: LinearLayout
-    private lateinit var offline: LinearLayout
+    private lateinit var offline: View
     /** El cartel del otoscopio, arriba de la página: la teleconsulta espera su imagen. */
     private lateinit var otoscopeNotice: TextView
     private var loadedUrl: String? = null
@@ -114,6 +119,11 @@ class KioskActivity : AppCompatActivity() {
 
     /** La página principal no cargó: la pantalla de sin conexión queda puesta hasta que cargue. */
     private var failed = false
+    /** Con la pantalla de sin conexión puesta se está volviendo a pedir la página. */
+    private var retrying = false
+    /** El halo que late detrás del ícono mientras la pantalla de sin conexión se ve. */
+    private var haloPulse: Animator? = null
+    private var pulsing: View? = null
     private val retryLater = Runnable { retry() }
     private val loadLater = Runnable { loadConfiguredUrl() }
 
@@ -185,7 +195,6 @@ class KioskActivity : AppCompatActivity() {
         handler.removeCallbacks(retryLater)
         handler.removeCallbacks(loadLater)
         handler.removeCallbacks(statusTick)
-        modeDialog?.dismiss()
         // Al volver al kiosco no tiene que quedar abierto un «¿Volver al inicio?» de antes.
         homeDialog?.dismiss()
         noWifi.stop()
@@ -280,40 +289,20 @@ class KioskActivity : AppCompatActivity() {
         }
         onAudioChoice = { choice -> runtime().setCallAudioOutput(choice) }
         onAction = { action -> StatusPanelActions.handle(this@KioskActivity, runtime(), permissions, action) }
-        onSwitchMode = { askSwitchToLocal() }
-        // La casita: a Inicio confirmando, como los cinco toques.
-        onHome = { askHome() }
+        // «Volver al inicio» y la casita del riel: a las tres tarjetas, como atrás.
+        onHome = { backToHome() }
     }
 
     private fun renderStatus() {
         val snapshot = runtime().statusSnapshot()
         statusPanel.render(StatusPanelUi.build(snapshot, PanelMode.REMOTE))
         otoscopeNotice.visibility = if (runtime().tele.status.waitingImage) View.VISIBLE else View.GONE
+        renderOffline(snapshot.wifi)
         noWifi.update(
             connected = snapshot.wifi.connected,
-            blocked = modeDialog?.showing == true || homeDialog?.isShowing == true,
+            // La pantalla de sin conexión ya tiene «Elegir red Wi-Fi»: el aviso no se suma encima.
+            blocked = homeDialog?.isShowing == true || offline.visibility == View.VISIBLE,
         )
-    }
-
-    /**
-     * Remoto → Local: con una consulta en curso el botón está bloqueado; si
-     * no, se confirma y se abre el Panel Local, sin PIN.
-     */
-    private fun askSwitchToLocal() {
-        if (runtime().modeSwitchBlock() != null) {
-            renderStatus()
-            return
-        }
-        modeDialog?.dismiss()
-        modeDialog = ModeSwitchDialog.show(
-            this,
-            title = R.string.mode_to_local_title,
-            body = R.string.mode_to_local_body,
-            action = R.string.mode_to_local_action,
-        ) {
-            // La consulta pudo haber empezado con el diálogo abierto.
-            if (runtime().modeSwitchBlock() == null) startActivity(Intent(this, LocalPanelActivity::class.java))
-        }
     }
 
     /** La URL guardada; si cambió en la configuración, se vuelve a cargar. */
@@ -367,6 +356,8 @@ class KioskActivity : AppCompatActivity() {
         val view = webView ?: return
         if (!failed) return
         runtime().log("[KIOSCO] Se reintenta")
+        retrying = true
+        renderOffline(runtime().statusSnapshot().wifi)
         view.reload()
     }
 
@@ -379,8 +370,11 @@ class KioskActivity : AppCompatActivity() {
 
     private fun hideOffline() {
         failed = false
+        retrying = false
         handler.removeCallbacks(retryLater)
         offline.visibility = View.GONE
+        haloPulse?.cancel()
+        haloPulse = null
     }
 
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")
@@ -445,7 +439,9 @@ class KioskActivity : AppCompatActivity() {
         /** Llega después de los errores, también para la página de error de Android, que queda tapada. */
         override fun onPageFinished(view: WebView, url: String) {
             if (failed) {
+                retrying = false
                 offline.visibility = View.VISIBLE
+                renderOffline(runtime().statusSnapshot().wifi)
                 handler.removeCallbacks(retryLater)
                 handler.postDelayed(retryLater, KioskLoadFailure.RETRY_MS)
             } else {
@@ -540,26 +536,52 @@ class KioskActivity : AppCompatActivity() {
     }
 
     /** La página no cargó: lo dice Berry Med, no Android, y deja reintentar a mano. Tapa el WebView entero. */
-    private fun buildOfflineView(): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER
-        visibility = View.GONE
-        setBackgroundColor(getColor(R.color.bg))
-        layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        addView(
-            TextView(context).apply {
-                setText(R.string.kiosk_offline)
-                setTextColor(getColor(R.color.text))
-                textSize = 20f
-                gravity = Gravity.CENTER
-            },
-        )
-        addView(
-            Button(context).apply {
-                setText(R.string.kiosk_retry)
-                setOnClickListener { retry() }
-            },
-        )
+    private fun buildOfflineView(): View =
+        LayoutInflater.from(UiScale.wrap(this)).inflate(R.layout.view_kiosk_offline, root, false).apply {
+            visibility = View.GONE
+            findViewById<View>(R.id.offlinePick).setOnClickListener { startActivity(WifiPanel.intent()) }
+            findViewById<View>(R.id.offlineRetry).setOnClickListener { retry() }
+            findViewById<View>(R.id.offlineHome).setOnClickListener { backToHome() }
+        }
+
+    /** El motivo a la vista mientras la pantalla de sin conexión está puesta: cambia solo si vuelve el Wi-Fi. */
+    private fun renderOffline(wifi: WifiState) {
+        if (offline.visibility != View.VISIBLE) return
+        val cause = KioskOffline.of(wifi)
+        offline.findViewById<TextView>(R.id.offlineTitle).setText(cause.title)
+        val body = offline.findViewById<TextView>(R.id.offlineBody)
+        val network = wifi.ssid
+        when {
+            cause != KioskOffline.NO_INTERNET -> body.setText(cause.body)
+            network == null -> body.setText(R.string.kiosk_offline_no_internet_body_unnamed)
+            else -> body.text = getString(cause.body, network)
+        }
+        offline.findViewById<View>(R.id.offlinePick).visibility = if (cause.pickNetwork) View.VISIBLE else View.GONE
+        offline.findViewById<View>(R.id.offlineRetry).isEnabled = !retrying
+        offline.findViewById<View>(R.id.offlineSpinner).visibility = if (retrying) View.VISIBLE else View.GONE
+        offline.findViewById<TextView>(R.id.offlineAuto)
+            .setText(if (retrying) R.string.kiosk_offline_trying else R.string.kiosk_offline_auto)
+        pulseHalo()
+    }
+
+    /** Late despacio mientras se ve: la pantalla no está colgada, sigue intentando. */
+    private fun pulseHalo() {
+        val halo = offline.findViewById<View>(R.id.offlineHalo)
+        if (haloPulse?.isStarted == true && pulsing === halo) return
+        pulsing = halo
+        haloPulse?.cancel()
+        haloPulse = AnimatorSet().apply {
+            val grow = { property: String, from: Float, to: Float ->
+                ObjectAnimator.ofFloat(halo, property, from, to).apply {
+                    repeatCount = ValueAnimator.INFINITE
+                    repeatMode = ValueAnimator.REVERSE
+                }
+            }
+            playTogether(grow("scaleX", 0.82f, 1f), grow("scaleY", 0.82f, 1f), grow("alpha", 0.22f, 0.08f))
+            duration = HALO_MS
+            setTarget(halo)
+            start()
+        }
     }
 
     /**
@@ -665,6 +687,7 @@ class KioskActivity : AppCompatActivity() {
         private const val TAPS_WINDOW_MS = 3_000L
         private const val STATUS_MS = 500L
         private const val CONFIG_RETRY_MS = 1_000L
+        private const val HALO_MS = 1_400L
 
         /** Los orígenes de Zoom Video SDK que pueden pedir cámara y micrófono además del kiosco. */
         private val ZOOM_HOSTS = listOf("zoom.us", "zoom.com", "zoomgov.com")

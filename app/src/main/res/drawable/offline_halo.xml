@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El halo que late detrás del ícono de la pantalla sin conexión del kiosco: la transparencia la pone la vista. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/warn" />
+</shape>

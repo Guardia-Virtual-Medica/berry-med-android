@@ -104,18 +104,10 @@
                 app:tint="@color/faint" />
         </LinearLayout>
 
-        <!-- La casita: a Inicio. -->
-        <ImageButton
-            android:id="@+id/homeButton"
-            style="@style/Status.Close"
-            android:layout_marginStart="10dp"
-            android:contentDescription="@string/status_home"
-            android:src="@drawable/ic_home" />
-
         <ImageButton
             android:id="@+id/closeButton"
             style="@style/Status.Close"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="10dp"
             android:contentDescription="@string/status_close"
             android:src="@drawable/ic_chevron_right" />
     </LinearLayout>
@@ -196,7 +188,7 @@
                         android:layout_height="22dp"
                         android:duplicateParentState="true"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_swap_horiz"
+                        android:src="@drawable/ic_home"
                         app:tint="@color/status_mode_icon" />
 
                     <TextView

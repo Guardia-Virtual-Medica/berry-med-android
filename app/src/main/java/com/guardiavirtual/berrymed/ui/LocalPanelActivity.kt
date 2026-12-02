@@ -377,7 +377,7 @@ class LocalPanelActivity : AppCompatActivity() {
         }
         panel.onAudioChoice = { choice -> runtime().setCallAudioOutput(choice) }
         panel.onAction = { action -> StatusPanelActions.handle(this, runtime(), permissions, action) }
-        panel.onSwitchMode = { switchToKiosk() }
+        // «Volver al inicio» y la casita del riel: a las tres tarjetas, nunca directo a ONDOCTOR365.
         panel.onHome = { askGoHome() }
     }
 
@@ -420,27 +420,9 @@ class LocalPanelActivity : AppCompatActivity() {
     }
 
     /**
-     * Local → Remoto. Desbloqueado se confirma y sale por el mismo camino de
-     * Finalizar (finish, y onPause corta el modo con stopLocal); en la
-     * pantalla de espera todavía no empezó nada, así que va sin preguntar.
-     */
-    private fun switchToKiosk() {
-        if (!unlocked) {
-            openKioskAndFinish()
-            return
-        }
-        modeDialog?.dismiss()
-        modeDialog = ModeSwitchDialog.show(
-            this,
-            title = R.string.mode_to_remote_title,
-            body = R.string.mode_to_remote_body,
-            action = R.string.mode_to_remote_action,
-        ) { openKioskAndFinish() }
-    }
-
-    /**
-     * La casita: a Inicio. Desbloqueado se confirma, como volver a
-     * ONDOCTOR365; en la pantalla de espera todavía no empezó nada.
+     * «Volver al inicio»: a las tres tarjetas. Desbloqueado se confirma,
+     * porque corta el Panel Local; en la pantalla de espera todavía no
+     * empezó nada.
      */
     private fun askGoHome() {
         if (!unlocked) {
@@ -459,11 +441,6 @@ class LocalPanelActivity : AppCompatActivity() {
     /** Sale a Inicio: finish corta el modo local en onPause, como Finalizar. */
     private fun goHome() {
         startActivity(Intent(this, HomeActivity::class.java))
-        finish()
-    }
-
-    private fun openKioskAndFinish() {
-        startActivity(Intent(this, KioskActivity::class.java))
         finish()
     }
 

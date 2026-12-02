@@ -359,7 +359,7 @@ class StatusPanelUiTest {
     @Test
     fun modeSwitchBlock() {
         assertNull(StatusSnapshot.modeSwitchBlock(sessionActive = false, teleInRoom = false))
-        val text = "Hay una consulta en curso. Terminala para cambiar."
+        val text = "Hay una consulta en curso. Terminala para volver al inicio."
         assertEquals(text, StatusSnapshot.modeSwitchBlock(sessionActive = true, teleInRoom = false)?.let(::es))
         assertEquals(text, StatusSnapshot.modeSwitchBlock(sessionActive = false, teleInRoom = true)?.let(::es))
         assertEquals(text, StatusPanelUi.build(status(teleInRoom = true), PanelMode.REMOTE).modeBlocked?.let(::es))

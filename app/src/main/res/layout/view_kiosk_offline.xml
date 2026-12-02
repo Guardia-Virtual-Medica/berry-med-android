@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    El kiosco no pudo abrir su página (KioskOffline): qué pasa, elegir red,
+    reintentar o volver al inicio, y que el Panel Local anda sin internet.
+    Tapa el WebView entero.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="560dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="150dp"
+            android:layout_height="150dp">
+
+            <View
+                android:id="@+id/offlineHalo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0.14"
+                android:background="@drawable/offline_halo" />
+
+            <ImageView
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center"
+                android:background="@drawable/offline_badge"
+                android:importantForAccessibility="no"
+                android:padding="24dp"
+                android:src="@drawable/ic_wifi_off"
+                app:tint="@color/warn" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/offlineTitle"
+            style="@style/Panel.Text"
+            android:layout_marginTop="24dp"
+            android:fontFamily="@font/barlow_semibold"
+            android:gravity="center"
+            android:textSize="32sp" />
+
+        <TextView
+            android:id="@+id/offlineBody"
+            style="@style/Panel.Text"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.2"
+            android:textColor="@color/body"
+            android:textSize="19sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/offlinePick"
+            style="@style/Panel.Button.Primary"
+            android:layout_width="match_parent"
+            android:layout_marginTop="32dp"
+            android:text="@string/kiosk_offline_pick"
+            android:textSize="19sp"
+            app:icon="@drawable/ic_wifi"
+            app:iconGravity="textStart" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/offlineRetry"
+                style="@style/Panel.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:text="@string/kiosk_retry"
+                app:icon="@drawable/ic_refresh"
+                app:iconGravity="textStart" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/offlineHome"
+                style="@style/Panel.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/status_back_home"
+                app:icon="@drawable/ic_home"
+                app:iconGravity="textStart" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ProgressBar
+                android:id="@+id/offlineSpinner"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginEnd="8dp"
+                android:indeterminateTint="@color/muted"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/offlineAuto"
+                style="@style/Panel.Text.Small"
+                android:gravity="center"
+                android:text="@string/kiosk_offline_auto" />
+        </LinearLayout>
+
+        <!-- Sin internet igual se puede medir: el Panel Local está en Inicio. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="40dp"
+            android:background="@drawable/panel_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/panel_icon_box"
+                android:backgroundTint="@color/local_icon"
+                android:importantForAccessibility="no"
+                android:padding="12dp"
+                android:src="@drawable/ic_stethoscope"
+                app:tint="@android:color/white" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Panel.Text"
+                    android:fontFamily="@font/barlow_semibold"
+                    android:text="@string/kiosk_offline_local_title"
+                    android:textSize="17sp" />
+
+                <TextView
+                    style="@style/Panel.Text.Small"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/kiosk_offline_local_body" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

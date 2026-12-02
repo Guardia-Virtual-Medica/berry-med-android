@@ -108,7 +108,18 @@
     <string name="kiosk_reload">Recargar</string>
     <!-- El cartel arriba del kiosco mientras la teleconsulta espera la imagen del otoscopio. -->
     <string name="kiosk_otoscope_waiting">Encendiendo el otoscopio… La imagen aparece en unos segundos.</string>
-    <string name="kiosk_offline">No se pudo abrir el kiosco. Sin conexión con el servidor. Se vuelve a intentar solo cuando haya red.</string>
+    <string name="kiosk_offline_no_wifi_title">Conectemos el maletín a internet</string>
+    <string name="kiosk_offline_no_wifi_body">Para abrir ONDOCTOR365 hace falta una red Wi-Fi. Elegí una y la página se abre sola.</string>
+    <string name="kiosk_offline_no_internet_title">Este Wi-Fi no tiene internet</string>
+    <string name="kiosk_offline_no_internet_body">El maletín está conectado a «%1$s», pero esa red no llega a internet. Elegí otra red o revisá el router.</string>
+    <string name="kiosk_offline_no_internet_body_unnamed">El maletín está conectado a una red Wi-Fi, pero esa red no llega a internet. Elegí otra red o revisá el router.</string>
+    <string name="kiosk_offline_server_title">ONDOCTOR365 no responde</string>
+    <string name="kiosk_offline_server_body">Hay internet, pero el servicio no contesta. No hace falta tocar nada: suele volver en unos minutos.</string>
+    <string name="kiosk_offline_auto">Se vuelve a intentar solo cada 10 segundos.</string>
+    <string name="kiosk_offline_local_body">Desde el inicio podés medir los signos vitales sin conexión.</string>
+    <string name="kiosk_offline_local_title">El Panel Local funciona sin internet</string>
+    <string name="kiosk_offline_pick">Elegir red Wi-Fi</string>
+    <string name="kiosk_offline_trying">Intentando abrir ONDOCTOR365…</string>
     <string name="kiosk_retry">Reintentar</string>
     <string name="hint_kiosk_url">URL del kiosco</string>
     <string name="help_kiosk_url">La misma dirección que hoy abre Chrome en esta tablet, con el nombre de la organización al final.</string>
@@ -280,9 +291,6 @@
     <string name="status_remote_sub">ONDOCTOR365 · teleconsulta</string>
     <string name="status_local_sub">Panel Local · presencial</string>
     <string name="status_local_locked_sub">Panel Local · esperando la consulta</string>
-    <string name="status_to_local">Cambiar a Panel Local</string>
-    <string name="status_to_remote">Cambiar a ONDOCTOR365</string>
-    <string name="status_back_to_remote">Volver a ONDOCTOR365</string>
     <string name="status_devices">Dispositivos</string>
     <string name="status_call_audio">Sonido</string>
     <string name="status_headset">Auricular</string>
@@ -294,12 +302,6 @@
     <string name="no_wifi_action">Elegir red</string>
     <string name="no_wifi_later">Ahora no</string>
     <string name="mode_cancel">Cancelar</string>
-    <string name="mode_to_local_title">¿Pasar al Panel Local?</string>
-    <string name="mode_to_local_body">Se cierra el kiosco de ONDOCTOR365 y se abre el Panel Local.</string>
-    <string name="mode_to_local_action">Cambiar</string>
-    <string name="mode_to_remote_title">¿Volver a ONDOCTOR365?</string>
-    <string name="mode_to_remote_body">Se finaliza el Panel Local: se detiene el ECG y se apagan el otoscopio y la cámara. Nada de lo medido sale a ONDOCTOR365.</string>
-    <string name="mode_to_remote_action">Volver</string>
 
     <!-- La pantalla Inicio: el distribuidor, con una card por lugar. -->
     <string name="home_title">Maletín de atención</string>
@@ -319,6 +321,7 @@
     <string name="language_blocked">Hay una consulta en curso. Terminala para cambiar el idioma.</string>
     <!-- La casita del panel lateral. -->
     <string name="status_home">Ir al inicio</string>
+    <string name="status_back_home">Volver al inicio</string>
     <string name="home_from_local_title">¿Volver al inicio?</string>
     <string name="home_from_local_body">Se finaliza el Panel Local: se detiene el ECG y se apagan el otoscopio y la cámara. Nada de lo medido sale a ONDOCTOR365.</string>
     <string name="home_from_local_action">Ir al inicio</string>
@@ -465,7 +468,7 @@
     <string name="status_call_help_headset">Todo suena por el auricular.</string>
     <string name="status_call_help_speaker">La llamada y el estetoscopio suenan por el altavoz. Si el estetoscopio se acopla, bajá el volumen.</string>
     <!-- Por qué no se puede cambiar de modo (también en el aviso de la casita del kiosco). -->
-    <string name="status_mode_blocked">Hay una consulta en curso. Terminala para cambiar.</string>
+    <string name="status_mode_blocked">Hay una consulta en curso. Terminala para volver al inicio.</string>
 
     <!-- Panel Local: los estados de la cabecera del ECG, del dock y de cada dispositivo. -->
     <string name="local_signal_none">Sin señal</string>
