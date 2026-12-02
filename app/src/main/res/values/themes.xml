@@ -100,6 +100,13 @@
         <item name="android:fontFamily">@font/barlow_medium</item>
     </style>
 
+    <!-- La tapa de SoftSwitch: transparente y sin animación propia; el fundido lo hace ella. -->
+    <style name="Theme.BerryMed.Cover" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
+
     <style name="Panel" />
 
     <style name="Panel.Text">

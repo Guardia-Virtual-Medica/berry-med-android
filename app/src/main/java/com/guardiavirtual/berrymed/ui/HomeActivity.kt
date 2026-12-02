@@ -85,6 +85,7 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.homeRoot.padForSystemBars()
+        SoftSwitch.arrive(this)
         setUpStatusPanel()
         ContextCompat.startForegroundService(this, Intent(this, MonitorService::class.java))
         // Cámara, micrófono, ubicación y notificaciones: todos juntos al abrir, como en el kiosco.
@@ -98,7 +99,7 @@ class HomeActivity : AppCompatActivity() {
         binding.languageButton.setText(language.nativeName)
         binding.languageButton.contentDescription = getString(R.string.language_button, getString(language.nativeName))
         binding.languageButton.setOnClickListener { pickLanguage() }
-        binding.contrastButton.setOnClickListener { UiMode.toggle(this) }
+        binding.contrastButton.setOnClickListener { SoftSwitch.run(this) { UiMode.toggle(this) } }
         // El dibujo es a dónde lleva: la luna pasa a oscuro, el sol a claro.
         binding.contrastButton.setIconResource(if (UiMode.isLight(this)) R.drawable.ic_mode_moon else R.drawable.ic_mode_sun)
         binding.contrastButton.contentDescription =
@@ -213,7 +214,9 @@ class HomeActivity : AppCompatActivity() {
         languageDialog = LanguageDialog.show(this, AppLocale.current()) { picked ->
             languageDialog = null
             val now = runtime().statusSnapshot()
-            if (LanguageSwitch.blocked(now.sessionActive, now.teleInRoom) == null) AppLocale.set(picked)
+            if (picked != AppLocale.current() && LanguageSwitch.blocked(now.sessionActive, now.teleInRoom) == null) {
+                SoftSwitch.run(this) { AppLocale.set(picked) }
+            }
         }
     }
 

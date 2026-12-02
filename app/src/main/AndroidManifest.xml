@@ -119,7 +119,7 @@
         -->
         <activity
             android:name=".ui.KioskActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize|uiMode|locale|layoutDirection"
             android:excludeFromRecents="false"
             android:exported="true"
             android:launchMode="singleTask"
@@ -144,6 +144,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
+        <!-- La tapa del cambio de idioma y de claro/oscuro (SoftSwitch): no se rearma con esos cambios. -->
+        <activity
+            android:name=".ui.SwitchCover"
+            android:configChanges="uiMode|locale|layoutDirection|orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.BerryMed.Cover" />
 
         <activity
             android:name=".ui.TestingActivity"

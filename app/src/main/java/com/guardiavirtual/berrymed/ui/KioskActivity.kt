@@ -76,9 +76,10 @@ import kotlin.concurrent.thread
  * que trae `serverUrl` y `token` hace entrar a la sala del encuentro, y el
  * inicio o el login la hacen salir. El token no se escribe en ningún lado.
  *
- * Atrás no sale: el paciente no tiene que poder irse. Se vuelve a Inicio
- * con la casita del panel lateral o cinco toques en la esquina de arriba a
- * la izquierda, confirmando (sin PIN: el PIN es sólo para la configuración).
+ * Atrás lleva a Inicio (las tres tarjetas) sin preguntar, salvo con una
+ * consulta en curso. También se vuelve con la casita del panel lateral o
+ * cinco toques en la esquina de arriba a la izquierda, confirmando (sin
+ * PIN: el PIN es sólo para la configuración).
  *
  * Si la página no carga (la tablet todavía sin wifi, el servidor sin
  * contestar), Berry Med lo dice en su propia pantalla y reintenta solo: al
@@ -97,6 +98,7 @@ class KioskActivity : AppCompatActivity() {
     /** [root] y el panel lateral, uno al lado del otro. */
     private lateinit var frame: LinearLayout
     private var nightMask = 0
+    private var languageTags = ""
     private lateinit var statusPanel: StatusPanelView
     private var modeDialog: ModeSwitchDialog? = null
     private var homeDialog: AlertDialog? = null
@@ -153,11 +155,12 @@ class KioskActivity : AppCompatActivity() {
         setContentView(frame)
         buildChrome()
         nightMask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        languageTags = resources.configuration.locales.toLanguageTags()
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
-                // El paciente no sale del kiosco con atrás.
-                override fun handleOnBackPressed() = Unit
+                // Atrás lleva a Inicio, el de las tres tarjetas. Con una consulta en curso no: lo dice.
+                override fun handleOnBackPressed() = backToHome()
             },
         )
         // Cámara y micrófono para Zoom y la teleconsulta, la ubicación para el nombre del Wi-Fi y las notificaciones.
@@ -219,8 +222,8 @@ class KioskActivity : AppCompatActivity() {
     }
 
     /**
-     * Claro u oscuro cambió con el kiosco abierto por detrás (se elige en
-     * Inicio o en el Panel Local). El manifest pide `uiMode` para que Android
+     * Claro u oscuro, o el idioma, cambió con el kiosco abierto por detrás (se
+     * elige en Inicio o en el Panel Local). El manifest pide `uiMode` y `locale` para que Android
      * no rearme esta pantalla: rearmarla es recargar la página, y arrancar y
      * parar el kiosco de paso prende y apaga los puertos. Acá se vuelve a
      * armar sólo lo de Berry Med, con los colores nuevos; el WebView no se toca.
@@ -228,8 +231,10 @@ class KioskActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val night = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK
-        if (night == nightMask) return
+        val language = newConfig.locales.toLanguageTags()
+        if (night == nightMask && language == languageTags) return
         nightMask = night
+        languageTags = language
         buildChrome()
         statusPanel.setOpen(runtime().statusPanelOpen)
         renderStatus()
@@ -600,6 +605,15 @@ class KioskActivity : AppCompatActivity() {
                 askHome(technician = true)
             }
         }
+    }
+
+    /** Atrás: a Inicio sin preguntar. Con una consulta en curso se queda y avisa, como la casita. */
+    private fun backToHome() {
+        if (runtime().modeSwitchBlock() != null) {
+            askHome()
+            return
+        }
+        startActivity(Intent(this, HomeActivity::class.java))
     }
 
     /**

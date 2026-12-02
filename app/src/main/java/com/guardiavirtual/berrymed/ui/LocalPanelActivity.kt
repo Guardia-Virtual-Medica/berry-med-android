@@ -230,6 +230,7 @@ class LocalPanelActivity : AppCompatActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
         binding = ActivityLocalPanelBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SoftSwitch.arrive(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Si la tablet se encendió y se abrió directo el panel, el servicio puede no estar corriendo.
         ContextCompat.startForegroundService(this, Intent(this, MonitorService::class.java))
@@ -249,7 +250,7 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.enterButton.setOnClickListener { tryUnlock() }
         binding.lockBackButton.setOnClickListener { goHome() }
         binding.finishButton.setOnClickListener { showFinish(true) }
-        binding.contrastButton.setOnClickListener { UiMode.toggle(this) }
+        binding.contrastButton.setOnClickListener { SoftSwitch.run(this) { UiMode.toggle(this) } }
         // El dibujo es a dónde lleva: la luna pasa a oscuro, el sol a claro.
         binding.contrastButton.setIconResource(if (UiMode.isLight(this)) R.drawable.ic_mode_moon else R.drawable.ic_mode_sun)
         binding.contrastButton.contentDescription =
