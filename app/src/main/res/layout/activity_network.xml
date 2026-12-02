@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Configuración → Conexión y redes (NetworkActivity), detrás del PIN: el
+    Internet del maletín, la conexión de ahora y «Probar conexión». Con la
+    cabecera de Configuración.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/networkRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/networkBack"
+            style="@style/Panel.Button.Secondary"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/config_title"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/crumbHome"
+                    style="@style/Crumb.Link"
+                    android:text="@string/crumb_home" />
+
+                <TextView style="@style/Crumb.Separator" />
+
+                <TextView
+                    android:id="@+id/crumbConfig"
+                    style="@style/Crumb.Link"
+                    android:text="@string/config_title" />
+
+                <TextView style="@style/Crumb.Separator" />
+
+                <TextView
+                    style="@style/Crumb"
+                    android:text="@string/net_title" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Panel.Text.Title"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="@string/net_title"
+                android:textSize="22sp" />
+
+            <TextView
+                style="@style/Panel.Text"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="@string/net_subtitle"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <!-- Internet del maletín: lo cargado, o el formulario para cargarlo. -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/panel_card"
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:theme="@style/ThemeOverlay.BerryMed.FormDark">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/panel_icon_box"
+                            android:importantForAccessibility="no"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_suitcase"
+                            app:tint="@color/text2" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Panel.Text"
+                                android:fontFamily="@font/barlow_semibold"
+                                android:text="@string/suitcase_internet"
+                                android:textSize="19sp" />
+
+                            <TextView
+                                style="@style/Panel.Text.Small"
+                                android:layout_marginTop="4dp"
+                                android:text="@string/net_suitcase_help" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/suitcaseSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/panel_row"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="14dp">
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/suitcaseName"
+                                    style="@style/Panel.Text"
+                                    android:fontFamily="@font/barlow_semibold"
+                                    android:textSize="18sp" />
+
+                                <TextView
+                                    android:id="@+id/suitcaseSaved"
+                                    style="@style/Panel.Text.Small"
+                                    android:layout_marginTop="4dp" />
+                            </LinearLayout>
+
+                            <TextView
+                                android:id="@+id/suitcaseState"
+                                style="@style/Panel.Text.Status" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/suitcaseChange"
+                                style="@style/Panel.Button"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:text="@string/net_suitcase_change" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/suitcaseConnect"
+                                style="@style/Panel.Button.Form"
+                                android:layout_width="0dp"
+                                android:layout_marginStart="10dp"
+                                android:layout_weight="1"
+                                android:text="@string/net_suitcase_connect"
+                                app:icon="@drawable/ic_wifi"
+                                app:iconGravity="textStart" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/suitcaseForm"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/suitcaseEmpty"
+                            style="@style/Help"
+                            android:text="@string/net_suitcase_empty" />
+
+                        <!-- La red: se elige en la ventana «Redes cercanas» (o se escribe a mano), sin el teclado encima. -->
+                        <TextView
+                            style="@style/Panel.Text"
+                            android:layout_marginTop="10dp"
+                            android:text="@string/net_suitcase_network"
+                            android:textColor="@color/muted"
+                            android:textSize="14sp" />
+
+                        <LinearLayout
+                            android:id="@+id/suitcasePick"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:background="@drawable/conn_option"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:minHeight="56dp"
+                            android:orientation="horizontal"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="14dp">
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_wifi"
+                                app:tint="@color/text2" />
+
+                            <TextView
+                                android:id="@+id/suitcasePickText"
+                                style="@style/Panel.Text"
+                                android:layout_width="0dp"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:textSize="17sp" />
+
+                            <ImageView
+                                android:layout_width="22dp"
+                                android:layout_height="22dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_chevron_right"
+                                app:tint="@color/faint" />
+                        </LinearLayout>
+
+                        <TextView
+                            style="@style/Panel.Text.Small"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/net_suitcase_pick_help"
+                            android:textSize="13sp" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/suitcaseManual"
+                            style="@style/Field"
+                            android:hint="@string/net_suitcase_network"
+                            android:visibility="gone">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/suitcaseSsid"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="text"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            style="@style/Field"
+                            android:hint="@string/net_suitcase_password"
+                            app:endIconMode="password_toggle"
+                            app:helperText="@string/net_suitcase_password_help">
+
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/suitcasePassword"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:inputType="textPassword"
+                                android:singleLine="true" />
+                        </com.google.android.material.textfield.TextInputLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/suitcaseSave"
+                                style="@style/Panel.Button.Form"
+                                android:layout_width="wrap_content"
+                                android:text="@string/net_suitcase_save" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/suitcaseCancel"
+                                style="@style/Panel.Button"
+                                android:layout_width="wrap_content"
+                                android:layout_marginStart="10dp"
+                                android:text="@string/net_suitcase_cancel" />
+
+                            <TextView
+                                style="@style/Panel.Text.Small"
+                                android:layout_width="0dp"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:text="@string/net_suitcase_confirm_help" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/suitcaseMessage"
+                        style="@style/Panel.Text"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="10dp"
+                        android:textSize="15sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <!-- La conexión de ahora. -->
+                <LinearLayout
+                    android:layout_width="320dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:background="@drawable/panel_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        style="@style/Panel.Text"
+                        android:fontFamily="@font/barlow_semibold"
+                        android:text="@string/net_current_title"
+                        android:textSize="19sp" />
+
+                    <LinearLayout
+                        android:id="@+id/currentRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="vertical" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/currentOther"
+                        style="@style/Panel.Button"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="14dp"
+                        android:text="@string/conn_option_other"
+                        app:icon="@drawable/ic_wifi"
+                        app:iconGravity="textStart" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/panel_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <include
+                    android:id="@+id/networkTest"
+                    layout="@layout/view_connection_test" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

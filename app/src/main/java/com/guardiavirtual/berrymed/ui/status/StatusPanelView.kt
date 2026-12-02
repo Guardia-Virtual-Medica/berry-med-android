@@ -138,7 +138,13 @@ class StatusPanelView @JvmOverloads constructor(
         panel.wifiBars.visibility = if (w.offline) View.GONE else View.VISIBLE
         // El chevron siempre: la fila siempre se toca. Con red, al lado de las barras.
         panel.wifiChevron.visibility = View.VISIBLE
-        val on = color(if (w.tone == StatusTone.WARN) R.color.warn else R.color.text2)
+        val on = color(
+            when (w.tone) {
+                StatusTone.WARN -> R.color.warn
+                StatusTone.BAD -> R.color.alarmText
+                else -> R.color.text2
+            },
+        )
         val off = color(R.color.line3)
         listOf(panel.bar1, panel.bar2, panel.bar3, panel.bar4).forEachIndexed { index, bar ->
             bar.backgroundTintList = ColorStateList.valueOf(if (index < w.bars) on else off)

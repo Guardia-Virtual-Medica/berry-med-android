@@ -366,6 +366,14 @@
                         android:id="@+id/testingButton"
                         style="@style/MainButton"
                         android:text="@string/testing" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/networkButton"
+                        style="@style/MainButton"
+                        android:layout_marginStart="10dp"
+                        android:text="@string/net_button"
+                        app:icon="@drawable/ic_wifi"
+                        app:iconGravity="textStart" />
                 </LinearLayout>
 
                 <TextView

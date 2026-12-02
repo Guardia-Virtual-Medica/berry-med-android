@@ -5,6 +5,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.hardware.usb.UsbDevice
 import android.media.AudioManager
 import android.util.Log
@@ -28,7 +29,10 @@ import com.guardiavirtual.berrymed.otoscope.OtoscopePower
 import com.guardiavirtual.berrymed.otoscope.OtoscopeProbe
 import com.guardiavirtual.berrymed.net.PostOutcome
 import com.guardiavirtual.berrymed.net.SessionPusher
+import com.guardiavirtual.berrymed.net.ConnectionResult
+import com.guardiavirtual.berrymed.net.ConnectionTester
 import com.guardiavirtual.berrymed.net.WifiWatch
+import com.guardiavirtual.berrymed.ui.status.SuitcaseJoin
 import com.guardiavirtual.berrymed.protocol.BmDataParser
 import com.guardiavirtual.berrymed.protocol.LiveFeed
 import com.guardiavirtual.berrymed.protocol.SampleWindow
@@ -285,6 +289,25 @@ class TotemRuntime(context: Context) {
      * al reiniciar el proceso. Se toca desde el hilo principal.
      */
     var statusPanelOpen = false
+
+    /** La última «Probar conexión»: pesa en las barritas del panel lateral mientras sea de la misma red y reciente. */
+    @Volatile var lastConnection: ConnectionResult? = null
+
+    /**
+     * Si Inicio ya preguntó por la conexión desde que se abrió la app (o desde
+     * la última vez que hubo internet): al volver a Inicio sin red no insiste.
+     */
+    var launchConnectionAsked = false
+
+    /** Cuándo avisar «Conectado al Internet del maletín» (ver [ConnectionNotice]). */
+    val suitcaseJoin = SuitcaseJoin()
+
+    /** Una «Probar conexión» nueva, contra el origen del kiosco. */
+    fun connectionTester(): ConnectionTester = ConnectionTester(
+        target = ConnectionTester.target(config.kioskUrl, config.apiBaseUrl),
+        wifi = { wifi.state },
+        log = ::log,
+    )
 
     private val pusher = SessionPusher(::log, object : SessionPusher.Listener {
         override fun onStart() = startSession()
@@ -1139,6 +1162,8 @@ class TotemRuntime(context: Context) {
         otoscopeImage = (otoscope.state == OtoscopePower.State.ON && localOtoscopeImage) ||
             tele.status.instrument == Instrument.OTOSCOPE,
         otoscopeWaitingImage = tele.status.waitingImage,
+        connection = lastConnection,
+        now = SystemClock.elapsedRealtime(),
     )
 
     /**

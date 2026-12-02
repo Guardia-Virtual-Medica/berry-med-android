@@ -58,20 +58,27 @@
             android:textColor="@color/body"
             android:textSize="19sp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/offlinePick"
-            style="@style/Panel.Button.Primary"
+        <!-- El Internet del maletín y otra red, como en el cartel de conexión (ConnectionOptions). -->
+        <LinearLayout
+            android:id="@+id/offlineOptions"
             android:layout_width="match_parent"
-            android:layout_marginTop="32dp"
-            android:text="@string/kiosk_offline_pick"
-            android:textSize="19sp"
-            app:icon="@drawable/ic_wifi"
-            app:iconGravity="textStart" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/offlineSuitcase"
+                layout="@layout/item_connection_option" />
+
+            <include
+                android:id="@+id/offlineOther"
+                layout="@layout/item_connection_option" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="16dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton
@@ -82,6 +89,17 @@
                 android:layout_weight="1"
                 android:text="@string/kiosk_retry"
                 app:icon="@drawable/ic_refresh"
+                app:iconGravity="textStart" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/offlineTest"
+                style="@style/Panel.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:text="@string/conn_test_button"
+                app:icon="@drawable/ic_speed"
                 app:iconGravity="textStart" />
 
             <com.google.android.material.button.MaterialButton

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    El cartel de conexión (ConnectionChooser): qué pasa con internet, el
+    Internet del maletín y otra red, «Probar conexión» y cerrar. Con el
+    estilo del diálogo de cambio de modo; se infla a la escala de diseño.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/scrim"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:id="@+id/connCard"
+        android:layout_width="560dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/panel_dialog"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="28dp">
+
+        <ImageView
+            android:id="@+id/connIcon"
+            android:layout_width="84dp"
+            android:layout_height="84dp"
+            android:background="@drawable/offline_badge"
+            android:importantForAccessibility="no"
+            android:padding="20dp"
+            android:src="@drawable/ic_wifi_off"
+            app:tint="@color/warn" />
+
+        <TextView
+            android:id="@+id/connTitle"
+            style="@style/Panel.Text"
+            android:layout_marginTop="16dp"
+            android:fontFamily="@font/barlow_semibold"
+            android:gravity="center"
+            android:textSize="26sp" />
+
+        <TextView
+            android:id="@+id/connBody"
+            style="@style/Panel.Text"
+            android:layout_width="match_parent"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.3"
+            android:textColor="@color/body"
+            android:textSize="17sp" />
+
+        <LinearLayout
+            android:id="@+id/connOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/connSuitcase"
+                layout="@layout/item_connection_option" />
+
+            <include
+                android:id="@+id/connOther"
+                layout="@layout/item_connection_option" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/connTest"
+                style="@style/Panel.Button.Outline"
+                android:layout_width="wrap_content"
+                android:text="@string/conn_test_button"
+                app:icon="@drawable/ic_speed"
+                app:iconGravity="textStart" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/connClose"
+                style="@style/Panel.Button.Outline"
+                android:layout_width="wrap_content"
+                android:text="@string/conn_later" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    «Redes cercanas» de Conexión y redes (NetworkActivity): las redes que ve
+    la tablet, la más fuerte primero; las NTGR_… marcadas como la del maletín.
+    Abajo, escribir el nombre a mano o cancelar.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/scrim"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="560dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/panel_dialog"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            style="@style/Panel.Text"
+            android:fontFamily="@font/barlow_semibold"
+            android:text="@string/net_pick_title"
+            android:textSize="22sp" />
+
+        <TextView
+            style="@style/Panel.Text.Small"
+            android:layout_marginTop="6dp"
+            android:text="@string/net_pick_help" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="420dp"
+            android:layout_marginTop="16dp"
+            android:fadeScrollbars="false">
+
+            <LinearLayout
+                android:id="@+id/pickList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pickManual"
+                style="@style/Panel.Button.Outline"
+                android:layout_width="wrap_content"
+                android:text="@string/net_pick_manual" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pickCancel"
+                style="@style/Panel.Button.Outline"
+                android:layout_width="wrap_content"
+                android:text="@string/net_suitcase_cancel" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

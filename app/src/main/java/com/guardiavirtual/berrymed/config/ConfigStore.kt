@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -44,6 +45,20 @@ class ConfigStore(private val context: Context) {
         context.store.edit { prefs -> write(prefs, config) }
     }
 
+    /**
+     * El Internet del maletín, aparte del resto: [write] no lo toca, así el
+     * Guardar de USB-config (que arma la configuración desde el formulario)
+     * no lo borra.
+     */
+    suspend fun saveSuitcaseWifi(ssid: String, password: String, savedInAndroid: Boolean) {
+        context.store.edit { prefs -> writeSuitcase(prefs, ssid, password, savedInAndroid) }
+    }
+
+    /** Android aceptó guardar la red del maletín. */
+    suspend fun markSuitcaseSaved() {
+        context.store.edit { prefs -> prefs[SUITCASE_SAVED] = true }
+    }
+
     companion object {
         /** Lo que guarda [save]. Sin Android, para probarlo solo. */
         internal fun write(prefs: MutablePreferences, config: BerryConfig) {
@@ -74,6 +89,13 @@ class ConfigStore(private val context: Context) {
             prefs[KIOSK_URL] = config.kioskUrl
             prefs[CALL_AUDIO] = config.callAudioOutput
             if (config.savedAt > 0L) prefs[SAVED_AT] = config.savedAt
+        }
+
+        /** Lo que guarda [saveSuitcaseWifi]. Sin Android, para probarlo solo. */
+        internal fun writeSuitcase(prefs: MutablePreferences, ssid: String, password: String, savedInAndroid: Boolean) {
+            prefs[SUITCASE_SSID] = ssid.trim()
+            prefs[SUITCASE_PASSWORD] = password
+            prefs[SUITCASE_SAVED] = savedInAndroid
         }
 
         /**
@@ -130,6 +152,9 @@ class ConfigStore(private val context: Context) {
             kioskUrl = this[KIOSK_URL].orEmpty(),
             callAudioOutput = callAudioOutputOrDefault(this[CALL_AUDIO]),
             savedAt = this[SAVED_AT] ?: 0L,
+            suitcaseSsid = this[SUITCASE_SSID].orEmpty(),
+            suitcasePassword = this[SUITCASE_PASSWORD].orEmpty(),
+            suitcaseSavedInAndroid = this[SUITCASE_SAVED] ?: false,
         )
 
         private val ENVIRONMENT = stringPreferencesKey("environment")
@@ -158,5 +183,8 @@ class ConfigStore(private val context: Context) {
         private val KIOSK_URL = stringPreferencesKey("kiosk_url")
         private val CALL_AUDIO = stringPreferencesKey("call_audio_output")
         private val SAVED_AT = longPreferencesKey("saved_at")
+        private val SUITCASE_SSID = stringPreferencesKey("suitcase_wifi_ssid")
+        private val SUITCASE_PASSWORD = stringPreferencesKey("suitcase_wifi_password")
+        private val SUITCASE_SAVED = booleanPreferencesKey("suitcase_wifi_saved")
     }
 }

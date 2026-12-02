@@ -15,6 +15,8 @@
         «Wi-Fi». Desde Android 12 la precisa se pide junto con la aproximada.
     -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Buscar las redes cercanas en Conexión y redes y sugerir el Internet del maletín (Android 10). -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -107,6 +109,14 @@
             android:configChanges="orientation|screenSize|screenLayout"
             android:exported="false"
             android:launchMode="singleTask"
+            android:theme="@style/Theme.BerryMed.Panel"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Configuración → Conexión y redes: el Internet del maletín y «Probar conexión». Sólo desde la configuración. -->
+        <activity
+            android:name=".ui.NetworkActivity"
+            android:configChanges="orientation|screenSize|screenLayout"
+            android:exported="false"
             android:theme="@style/Theme.BerryMed.Panel"
             android:windowSoftInputMode="adjustResize" />
 

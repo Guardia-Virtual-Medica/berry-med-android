@@ -57,7 +57,20 @@ data class BerryConfig(
      * desde 1970); 0 si nunca. El sonido del panel lateral no lo cambia.
      */
     val savedAt: Long = 0L,
+    /**
+     * El Internet del maletín: la red del módem Wi-Fi que viene adentro de
+     * cada maletín (cada uno con su nombre y su clave). Se carga en
+     * Configuración → Conexión y redes y no la pisa el Guardar de USB-config
+     * (ver [ConfigStore.saveSuitcaseWifi]). Vacío: sin configurar.
+     */
+    val suitcaseSsid: String = "",
+    val suitcasePassword: String = "",
+    /** Si Android ya aceptó guardar esa red (su ventana «¿Guardar esta red?»). */
+    val suitcaseSavedInAndroid: Boolean = false,
 ) {
+    /** Si hay un Internet del maletín cargado. */
+    fun suitcaseConfigured(): Boolean = suitcaseSsid.isNotBlank()
+
     /** Qué equipo va en cada puerto del YKUSH3, para la pantalla. Un puerto sin equipo queda "libre". */
     fun ykushPortRoles(): List<Txt> = (1..YKUSH_PORTS).map { port ->
         val roles = listOfNotNull(

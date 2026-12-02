@@ -24,7 +24,6 @@ import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.View
-import com.guardiavirtual.berrymed.ui.status.WifiPanel
 import com.guardiavirtual.berrymed.net.WifiState
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -58,7 +57,11 @@ import com.guardiavirtual.berrymed.i18n.resolve
 import com.guardiavirtual.berrymed.service.MonitorService
 import com.guardiavirtual.berrymed.service.TotemRuntime
 import com.guardiavirtual.berrymed.tele.KioskUrls
-import com.guardiavirtual.berrymed.ui.status.NoWifiNotice
+import com.guardiavirtual.berrymed.databinding.ItemConnectionOptionBinding
+import com.guardiavirtual.berrymed.ui.status.ConnectionNotice
+import com.guardiavirtual.berrymed.ui.status.ConnectionOptions
+import com.guardiavirtual.berrymed.ui.status.ConnectionPrompt
+import com.guardiavirtual.berrymed.ui.status.ConnectionTestDialog
 import com.guardiavirtual.berrymed.ui.status.PanelMode
 import com.guardiavirtual.berrymed.ui.status.StatusPanelActions
 import com.guardiavirtual.berrymed.ui.status.StatusPanelUi
@@ -108,7 +111,8 @@ class KioskActivity : AppCompatActivity() {
     private lateinit var statusPanel: StatusPanelView
     private var homeDialog: AlertDialog? = null
     private val permissions = AppPermissionAsker(this)
-    private val noWifi = NoWifiNotice(this)
+    /** El cartel de conexión cuando se pierde internet con la página ya abierta. */
+    private val connection = ConnectionPrompt(this) { runtime() }
     private lateinit var empty: LinearLayout
     private lateinit var offline: View
     /** El cartel del otoscopio, arriba de la página: la teleconsulta espera su imagen. */
@@ -185,7 +189,7 @@ class KioskActivity : AppCompatActivity() {
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networkCallback)
         // Abierto o en el riel, como se dejó en el Panel Local.
         statusPanel.setOpen(runtime().statusPanelOpen)
-        noWifi.start()
+        connection.start()
         handler.removeCallbacks(statusTick)
         statusTick.run()
     }
@@ -197,7 +201,7 @@ class KioskActivity : AppCompatActivity() {
         handler.removeCallbacks(statusTick)
         // Al volver al kiosco no tiene que quedar abierto un «¿Volver al inicio?» de antes.
         homeDialog?.dismiss()
-        noWifi.stop()
+        connection.stop()
         try {
             getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(networkCallback)
         } catch (_: IllegalArgumentException) {
@@ -298,9 +302,10 @@ class KioskActivity : AppCompatActivity() {
         statusPanel.render(StatusPanelUi.build(snapshot, PanelMode.REMOTE))
         otoscopeNotice.visibility = if (runtime().tele.status.waitingImage) View.VISIBLE else View.GONE
         renderOffline(snapshot.wifi)
-        noWifi.update(
-            connected = snapshot.wifi.connected,
-            // La pantalla de sin conexión ya tiene «Elegir red Wi-Fi»: el aviso no se suma encima.
+        ConnectionNotice.check(this, runtime())
+        // Sin la página, la pantalla de sin conexión ya ofrece las redes: el cartel no se suma encima.
+        connection.update(
+            online = snapshot.wifi.connected && snapshot.wifi.validated,
             blocked = homeDialog?.isShowing == true || offline.visibility == View.VISIBLE,
         )
     }
@@ -539,7 +544,9 @@ class KioskActivity : AppCompatActivity() {
     private fun buildOfflineView(): View =
         LayoutInflater.from(UiScale.wrap(this)).inflate(R.layout.view_kiosk_offline, root, false).apply {
             visibility = View.GONE
-            findViewById<View>(R.id.offlinePick).setOnClickListener { startActivity(WifiPanel.intent()) }
+            findViewById<View>(R.id.offlineTest).setOnClickListener {
+                ConnectionTestDialog.show(this@KioskActivity, runtime(), startNow = true)
+            }
             findViewById<View>(R.id.offlineRetry).setOnClickListener { retry() }
             findViewById<View>(R.id.offlineHome).setOnClickListener { backToHome() }
         }
@@ -547,16 +554,29 @@ class KioskActivity : AppCompatActivity() {
     /** El motivo a la vista mientras la pantalla de sin conexión está puesta: cambia solo si vuelve el Wi-Fi. */
     private fun renderOffline(wifi: WifiState) {
         if (offline.visibility != View.VISIBLE) return
-        val cause = KioskOffline.of(wifi)
+        val suitcaseSsid = runtime().config.suitcaseSsid
+        val cause = KioskOffline.of(wifi, suitcaseSsid)
         offline.findViewById<TextView>(R.id.offlineTitle).setText(cause.title)
         val body = offline.findViewById<TextView>(R.id.offlineBody)
         val network = wifi.ssid
         when {
+            cause == KioskOffline.SUITCASE_NO_SERVICE -> body.text = getString(cause.body, suitcaseSsid.trim())
             cause != KioskOffline.NO_INTERNET -> body.setText(cause.body)
             network == null -> body.setText(R.string.kiosk_offline_no_internet_body_unnamed)
             else -> body.text = getString(cause.body, network)
         }
-        offline.findViewById<View>(R.id.offlinePick).visibility = if (cause.pickNetwork) View.VISIBLE else View.GONE
+        val options = offline.findViewById<LinearLayout>(R.id.offlineOptions)
+        options.visibility = if (cause.pickNetwork) View.VISIBLE else View.GONE
+        if (cause.pickNetwork) {
+            ConnectionOptions.bind(
+                this,
+                runtime(),
+                options,
+                ItemConnectionOptionBinding.bind(offline.findViewById(R.id.offlineSuitcase)),
+                ItemConnectionOptionBinding.bind(offline.findViewById(R.id.offlineOther)),
+                ConnectionOptions.choice(runtime()),
+            )
+        }
         offline.findViewById<View>(R.id.offlineRetry).isEnabled = !retrying
         offline.findViewById<View>(R.id.offlineSpinner).visibility = if (retrying) View.VISIBLE else View.GONE
         offline.findViewById<TextView>(R.id.offlineAuto)

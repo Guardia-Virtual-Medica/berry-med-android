@@ -55,7 +55,6 @@ import com.guardiavirtual.berrymed.service.TotemRuntime
 import com.guardiavirtual.berrymed.service.TotemState
 import com.guardiavirtual.berrymed.ui.panel.Link
 import com.guardiavirtual.berrymed.ui.panel.panelFormat
-import com.guardiavirtual.berrymed.ui.status.NoWifiNotice
 import kotlinx.coroutines.runBlocking
 import kotlin.concurrent.thread
 
@@ -71,12 +70,10 @@ class MainActivity : AppCompatActivity() {
         override fun handleOnBackPressed() = showConfig(false)
     }
     private val permissions = AppPermissionAsker(this) { renderChecklist() }
-    private val noWifi = NoWifiNotice(this)
     private val tick = object : Runnable {
         override fun run() {
             if (::binding.isInitialized) {
                 render(runtime().state.value)
-                noWifi.update(connected = runtime().wifiState.connected, blocked = false)
                 // Los tipos del servicio cambian un rato después de promote: el paso los sigue.
                 if (step == STEP_KIOSK) renderChecklist()
             }
@@ -144,6 +141,7 @@ class MainActivity : AppCompatActivity() {
         binding.settingsButton.setOnClickListener { showSettingsMenu(it) }
         binding.usbButton.setOnClickListener { showConfig(true) }
         binding.testingButton.setOnClickListener { startActivity(Intent(this, TestingActivity::class.java)) }
+        binding.networkButton.setOnClickListener { startActivity(Intent(this, NetworkActivity::class.java)) }
         binding.checkPermissions.action.setOnClickListener { askMediaPermissions() }
         binding.checkHome.action.setOnClickListener { openHomeSettings() }
         // El mismo pedido que "Evitar que se duerma" del menú de la ruedita.
@@ -201,7 +199,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        noWifi.start()
         handler.post(tick)
     }
 
@@ -346,7 +343,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         handler.removeCallbacks(tick)
-        noWifi.stop()
         super.onStop()
     }
 

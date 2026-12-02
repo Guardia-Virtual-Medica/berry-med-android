@@ -14,6 +14,10 @@ data class WifiState(
     val ssid: String? = null,
     /** La señal en dBm; null si no se sabe. */
     val rssi: Int? = null,
+    /** La velocidad del enlace con el router, en Mbps; null si no se sabe. */
+    val linkMbps: Int? = null,
+    /** La frecuencia del canal, en MHz (2412 a 2484 es 2,4 GHz; 5 GHz o más arriba); null si no se sabe. */
+    val frequencyMhz: Int? = null,
 ) {
     /** Las barras de la señal, de 0 (sin dato) a 4. */
     val level: Int get() = rssi?.let(::bars) ?: 0

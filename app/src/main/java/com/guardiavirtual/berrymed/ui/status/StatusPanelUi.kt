@@ -7,6 +7,8 @@ import com.guardiavirtual.berrymed.config.CALL_AUDIO_SPEAKER
 import com.guardiavirtual.berrymed.i18n.Txt
 import com.guardiavirtual.berrymed.i18n.raw
 import com.guardiavirtual.berrymed.i18n.txt
+import com.guardiavirtual.berrymed.net.ConnectionResult
+import com.guardiavirtual.berrymed.net.Quality
 import com.guardiavirtual.berrymed.net.WifiState
 import com.guardiavirtual.berrymed.otoscope.OtoscopePower
 import com.guardiavirtual.berrymed.service.AppPermission
@@ -114,7 +116,7 @@ object StatusPanelUi {
         val rows = devices(s, localScreen = mode != PanelMode.REMOTE)
         val route = callRoute(s.callAudioChoice, s.jackPresent)
         return StatusPanelState(
-            wifi = wifi(s.wifi, locationGranted = AppPermission.LOCATION !in s.appMissing),
+            wifi = wifi(s.wifi, locationGranted = AppPermission.LOCATION !in s.appMissing, test = s.connection, now = s.now),
             mode = mode,
             // Volver a ONDOCTOR365 desde el Panel Local siempre se puede: el panel no deja empezar una consulta.
             modeBlocked = if (mode == PanelMode.REMOTE) StatusSnapshot.modeSwitchBlock(s.sessionActive, s.teleInRoom) else null,
@@ -132,7 +134,7 @@ object StatusPanelUi {
      * permiso» conectada sin la ubicación (sin ella Android no da el nombre),
      * «Señal débil» con una barra. Sin red siempre abre el panel de Wi-Fi.
      */
-    fun wifi(w: WifiState, locationGranted: Boolean = true): WifiRow {
+    fun wifi(w: WifiState, locationGranted: Boolean = true, test: ConnectionResult? = null, now: Long = 0L): WifiRow {
         if (!w.connected) {
             return WifiRow(
                 WifiIcon.OFF,
@@ -151,6 +153,12 @@ object StatusPanelUi {
             !w.validated -> WifiRow(WifiIcon.WIFI, name, txt(R.string.status_wifi_no_internet), StatusTone.WARN, bars, offline = false)
             !locationGranted ->
                 WifiRow(icon, name, NO_PERMISSION, StatusTone.WARN, bars, offline = false, action = StatusAction.LOCATION)
+            // Una prueba reciente de esta red que dio amarilla o roja manda sobre la señal: el Wi-Fi puede
+            // llegar bien al router y la conexión no alcanzar para la videollamada.
+            test != null && test.freshFor(w.ssid, now) && test.quality == Quality.BAD ->
+                WifiRow(WifiIcon.WEAK, name, txt(R.string.status_connection_bad, test.score), StatusTone.BAD, minOf(bars, 1), offline = false)
+            test != null && test.freshFor(w.ssid, now) && test.quality == Quality.MEDIUM ->
+                WifiRow(icon, name, txt(R.string.status_connection_medium, test.score), StatusTone.WARN, minOf(bars, 2), offline = false)
             bars == 1 -> WifiRow(WifiIcon.WEAK, name, txt(R.string.status_signal_weak), StatusTone.WARN, bars, offline = false)
             else -> WifiRow(WifiIcon.WIFI, name, txt(R.string.status_signal_good), StatusTone.OK, bars, offline = false)
         }

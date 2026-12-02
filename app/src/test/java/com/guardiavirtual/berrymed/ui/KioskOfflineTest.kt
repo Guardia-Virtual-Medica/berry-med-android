@@ -23,6 +23,13 @@ class KioskOfflineTest {
     }
 
     @Test
+    fun `el internet del maletin sin internet es falta de servicio y ofrece otra red`() {
+        val cause = KioskOffline.of(WifiState(connected = true, validated = false, ssid = "NTGR_7384"), suitcaseSsid = "NTGR_7384")
+        assertEquals(KioskOffline.SUITCASE_NO_SERVICE, cause)
+        assertTrue(cause.pickNetwork)
+    }
+
+    @Test
     fun `con internet el problema es el servidor y no se ofrece cambiar de red`() {
         val cause = KioskOffline.of(WifiState(connected = true, validated = true))
         assertEquals(KioskOffline.SERVER, cause)

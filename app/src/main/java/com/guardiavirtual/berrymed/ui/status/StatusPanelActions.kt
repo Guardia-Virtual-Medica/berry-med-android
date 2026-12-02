@@ -13,7 +13,8 @@ import com.guardiavirtual.berrymed.ui.AppPermissionAsker
 object StatusPanelActions {
     fun handle(activity: Activity, runtime: TotemRuntime, permissions: AppPermissionAsker, action: StatusAction) {
         when (action) {
-            StatusAction.OPEN_WIFI -> activity.startActivity(WifiPanel.intent())
+            // El cartel de conexión: Internet del maletín, otra red y «Probar conexión».
+            StatusAction.OPEN_WIFI -> ConnectionChooser.show(activity, runtime, fromPanel = true)
             StatusAction.USB_PERMISSION -> runtime.requestUsbPermissions()
             StatusAction.OTOSCOPE_PERMISSION -> runtime.askOtoscopePermission()
             StatusAction.CAMERA -> permissions.askFromTap(AppPermission.CAMERA)
