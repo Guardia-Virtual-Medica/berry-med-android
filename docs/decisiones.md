@@ -304,3 +304,9 @@ Visto en la tablet de pruebas y confirmado con el código del proveedor Koplak, 
 - Plan 17 en el emulador: no estaba prendido al implementarlo. Falta ver el aviso «Sin conexión» en modo avión y que se cierra al volver la red, la fila del Wi-Fi con y sin red, los permisos juntos al abrir, una fila con permiso rechazado, y Berry Med como inicio tras `set-home-activity` y un reinicio.
 - Plan 19 en la tablet (T1 a T5) y la revisión clínica de `docs/glosario-idiomas.md` antes de usar la app con pacientes en inglés o en portugués.
 - v2 con guardado y PDF local.
+
+### La marca `window.BerryMed` llega a `main` (1.5.2)
+
+- El `WebView` del kiosco deja `window.BerryMed` (`KioskMark`) desde la 1.5.2. Estaba sólo en `fix/teleconsulta-simple` y `feat/teleconsulta-con-panel-local`, así que las versiones publicadas no la tenían y la web del kiosco no se enteraba de que corría en la maleta.
+- La web la usa para dos cosas: soltar la cámara de la videollamada mientras el otoscopio está encendido (PR 71 de `gvm.mt.totem`) y dibujar un teclado numérico propio en la pantalla del DNI, sin el teclado de Android que tapaba el campo y el botón Ingresar (PR 76).
+- Es sólo un aviso, sin métodos: la página no puede llamar a nada de la app.
