@@ -46,19 +46,27 @@ class WifiWatch(context: Context) {
         val validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
         var ssid: String? = null
         var rssi: Int? = null
+        var link: Int? = null
+        var frequency: Int? = null
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val info = capabilities.transportInfo as? WifiInfo
             ssid = WifiState.cleanSsid(info?.ssid)
             rssi = capabilities.signalStrength.takeIf { it != NetworkCapabilities.SIGNAL_STRENGTH_UNSPECIFIED }
                 ?: info?.rssi
+            link = info?.linkSpeed?.takeIf { it > 0 }
+            frequency = info?.frequency?.takeIf { it > 0 }
         } else {
             @Suppress("DEPRECATION")
             val info = appContext.getSystemService(WifiManager::class.java)?.connectionInfo
             ssid = WifiState.cleanSsid(info?.ssid)
             @Suppress("DEPRECATION")
             rssi = info?.rssi?.takeIf { it != INVALID_RSSI }
+            @Suppress("DEPRECATION")
+            link = info?.linkSpeed?.takeIf { it > 0 }
+            @Suppress("DEPRECATION")
+            frequency = info?.frequency?.takeIf { it > 0 }
         }
-        return WifiState(connected = true, validated = validated, ssid = ssid, rssi = rssi)
+        return WifiState(connected = true, validated = validated, ssid = ssid, rssi = rssi, linkMbps = link, frequencyMhz = frequency)
     }
 
     private inner class Watch : ConnectivityManager.NetworkCallback {

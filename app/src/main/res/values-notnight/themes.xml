@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        En modo claro, los formularios y el menú de la ruedita también son
+        claros: con la base oscura de values/themes.xml, las listas que se
+        abren desde un campo (el cluster de Pusher, por ejemplo) salían negras
+        e ilegibles sobre la pantalla blanca. Los mismos colores, que acá
+        toman los valores claros de values-notnight/colors.xml.
+    -->
+    <style name="ThemeOverlay.BerryMed.FormDark" parent="ThemeOverlay.Material3.Light">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/onPrimary</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="colorOutline">@color/line3</item>
+        <item name="colorSecondaryContainer">@color/surface2</item>
+        <item name="colorOnSecondaryContainer">@color/text</item>
+        <item name="android:fontFamily">@font/barlow_medium</item>
+    </style>
+
+    <style name="ThemeOverlay.BerryMed.Menu" parent="ThemeOverlay.Material3.Light" />
+</resources>

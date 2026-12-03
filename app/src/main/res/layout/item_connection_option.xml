@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una opción del cartel de conexión: ícono, qué hace y un renglón chico de estado (ConnectionOptions). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/optionRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/conn_option"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="72dp"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="12dp">
+
+    <ImageView
+        android:id="@+id/optionIcon"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/panel_icon_box"
+        android:importantForAccessibility="no"
+        android:padding="10dp"
+        app:tint="@color/text2"
+        tools:src="@drawable/ic_suitcase" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/optionTitle"
+            style="@style/Panel.Text"
+            android:fontFamily="@font/barlow_semibold"
+            android:textSize="18sp"
+            tools:text="@string/suitcase_internet" />
+
+        <TextView
+            android:id="@+id/optionDetail"
+            style="@style/Panel.Text.Small"
+            android:layout_marginTop="4dp"
+            tools:text="@string/conn_option_other_detail" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/faint" />
+</LinearLayout>

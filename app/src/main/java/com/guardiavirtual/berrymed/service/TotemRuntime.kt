@@ -5,6 +5,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.SystemClock
 import android.hardware.usb.UsbDevice
 import android.media.AudioManager
 import android.util.Log
@@ -28,7 +29,10 @@ import com.guardiavirtual.berrymed.otoscope.OtoscopePower
 import com.guardiavirtual.berrymed.otoscope.OtoscopeProbe
 import com.guardiavirtual.berrymed.net.PostOutcome
 import com.guardiavirtual.berrymed.net.SessionPusher
+import com.guardiavirtual.berrymed.net.ConnectionResult
+import com.guardiavirtual.berrymed.net.ConnectionTester
 import com.guardiavirtual.berrymed.net.WifiWatch
+import com.guardiavirtual.berrymed.ui.status.SuitcaseJoin
 import com.guardiavirtual.berrymed.protocol.BmDataParser
 import com.guardiavirtual.berrymed.protocol.LiveFeed
 import com.guardiavirtual.berrymed.protocol.SampleWindow
@@ -74,6 +78,11 @@ class TotemRuntime(context: Context) {
 
     /** Los mensajes que entran a una línea de log, siempre en español (ver [logText]). */
     private val logLanguage = LogText(appContext)
+    /** El log en archivo, `files/logs/berry.log`, sin `[DATA]`. Antes que todo: lo usa [log]. */
+    private val fileLog = FileLog(java.io.File(appContext.filesDir, "logs"))
+
+    /** Cuándo sale la línea `[DATA]` de un paquete de la consulta. */
+    private val dataLog = DataLog()
     val state = MutableStateFlow(TotemState())
     val store = ConfigStore(appContext)
     private val parser = BmDataParser()
@@ -281,6 +290,25 @@ class TotemRuntime(context: Context) {
      */
     var statusPanelOpen = false
 
+    /** La última «Probar conexión»: pesa en las barritas del panel lateral mientras sea de la misma red y reciente. */
+    @Volatile var lastConnection: ConnectionResult? = null
+
+    /**
+     * Si Inicio ya preguntó por la conexión desde que se abrió la app (o desde
+     * la última vez que hubo internet): al volver a Inicio sin red no insiste.
+     */
+    var launchConnectionAsked = false
+
+    /** Cuándo avisar «Conectado al Internet del maletín» (ver [ConnectionNotice]). */
+    val suitcaseJoin = SuitcaseJoin()
+
+    /** Una «Probar conexión» nueva, contra el origen del kiosco. */
+    fun connectionTester(): ConnectionTester = ConnectionTester(
+        target = ConnectionTester.target(config.kioskUrl, config.apiBaseUrl),
+        wifi = { wifi.state },
+        log = ::log,
+    )
+
     private val pusher = SessionPusher(::log, object : SessionPusher.Listener {
         override fun onStart() = startSession()
 
@@ -344,14 +372,16 @@ class TotemRuntime(context: Context) {
     }
 
     /**
-     * Lo llama el kiosco al quedar visible y al dejar de estarlo. El hub cambia
-     * en la vuelta siguiente de [watchLoop], salvo que alguien esté usando un
-     * equipo: entonces se espera. El diálogo del PIN no saca al kiosco de
-     * adelante, así que no apaga nada.
+     * Lo llama el kiosco al quedar visible y al dejar de estarlo. Con él
+     * adelante la llamada va en modo comunicación ([CallAudioRouter]). El hub
+     * cambia en la vuelta siguiente de [watchLoop], salvo que alguien esté
+     * usando un equipo: entonces se espera. El diálogo del PIN no saca al
+     * kiosco de adelante, así que no apaga nada.
      */
     fun setKioskVisible(visible: Boolean) {
         if (kioskVisible == visible) return
         kioskVisible = visible
+        callAudio.setKioskVisible(visible)
         log(
             if (visible) "[YKUSH] El kiosco quedó adelante: se buscan los puertos con el kiosco"
             else "[YKUSH] El kiosco dejó de estar adelante: se buscan los puertos en reposo",
@@ -574,7 +604,9 @@ class TotemRuntime(context: Context) {
         val sentAt = System.currentTimeMillis()
         toSend.forEachIndexed { index, part ->
             val body = metricsEnvelope(sentAt - (toSend.size - 1 - index) * 1_000L, part)
-            log("[DATA] ${if (active) "" else "prueba "}${summarize(part)} (${body.length} B)")
+            if (!active || dataLog.due(System.nanoTime(), part.vitalSigns.toString())) {
+                log("[DATA] ${if (active) "" else "prueba "}${summarize(part)} (${body.length} B)")
+            }
             sender.execute { deliver(url, cfg.apiUsername, cfg.apiPassword, body, active, epoch) }
         }
     }
@@ -606,6 +638,7 @@ class TotemRuntime(context: Context) {
             parser.resetData()
             thermo.resetLatest()
             droppedPackets.set(0)
+            dataLog.reset()
             // En el mismo paso que el epoch: los 404 de la consulta anterior ya no cuentan.
             watch.started(gate.epoch, System.nanoTime())
             true
@@ -637,6 +670,7 @@ class TotemRuntime(context: Context) {
             if (!gate.resumeSession(epoch)) return
             thermo.resetLatestIfStale(System.nanoTime())
             droppedPackets.set(0)
+            dataLog.reset()
             watch.started(gate.epoch, System.nanoTime())
         }
         log("[SESIÓN] Envío iniciado: la plataforma tenía la toma abierta")
@@ -777,6 +811,8 @@ class TotemRuntime(context: Context) {
         }
         // El panel usa el otoscopio y el estetoscopio: la teleconsulta (o su prueba) los suelta.
         tele.unpublishAll("se abrió el Panel Local", includeManual = true)
+        // Modo normal antes de que alguien toque Escuchar, sin esperar al onStop del kiosco.
+        callAudio.setKioskVisible(false)
         // El panel arranca en blanco: ni ondas ni el estado de una presión de antes.
         live.clear()
         // Ni la temperatura ni la presión de la persona anterior: una presión se ve sólo si se pide acá.
@@ -1123,7 +1159,19 @@ class TotemRuntime(context: Context) {
         teleInRoom = tele.status.room != RoomState.DISCONNECTED,
         callAudioChoice = config.callAudioOutput,
         jackPresent = jackPresent(),
+        otoscopeImage = (otoscope.state == OtoscopePower.State.ON && localOtoscopeImage) ||
+            tele.status.instrument == Instrument.OTOSCOPE,
+        otoscopeWaitingImage = tele.status.waitingImage,
+        connection = lastConnection,
+        now = SystemClock.elapsedRealtime(),
     )
+
+    /**
+     * Si la imagen del otoscopio del Panel Local ya llegó: la pantalla lo
+     * avisa con el primer cuadro y al soltarlo. La fila del panel lateral dice
+     * «En vivo» recién entonces.
+     */
+    @Volatile var localOtoscopeImage = false
 
     /** El texto que bloquea el botón de cambiar de modo, o null si se puede cambiar. */
     fun modeSwitchBlock(): Txt? =
@@ -1347,12 +1395,14 @@ class TotemRuntime(context: Context) {
     }
 
     /**
-     * Al logcat y a la consola de Testing. Lo usan también las pantallas para
-     * lo que pasa en ellas y conviene ver ahí, como una imagen que no abrió.
+     * Al logcat, a la consola de Testing y, menos `[DATA]`, al archivo
+     * ([FileLog]). Lo usan también las pantallas para lo que pasa en ellas y
+     * conviene ver ahí, como una imagen que no abrió.
      */
     internal fun log(message: String) {
         Log.i(TAG, message)
         console.add(message)
+        fileLog.add(message)
     }
 
     /**

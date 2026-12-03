@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Una opción del cartel de conexión: tarjeta con borde, que se oscurece al tocar. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ripple">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/surface" />
+            <stroke android:width="2dp" android:color="@color/line2" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</ripple>

@@ -47,16 +47,30 @@ data class BerryConfig(
      */
     val kioskUrl: String = "",
     /**
-     * Por dónde se escucha la videollamada del kiosco. No alcanza al
-     * estetoscopio del Panel Local, que sale sólo por el auricular.
+     * Por dónde se escucha la videollamada del kiosco: de fábrica el parlante
+     * de la tablet, porque los auriculares del jack son para el estetoscopio.
+     * No alcanza al estetoscopio del Panel Local, que sale sólo por el jack.
      */
-    val callAudioOutput: String = CALL_AUDIO_HEADSET,
+    val callAudioOutput: String = CALL_AUDIO_SPEAKER,
     /**
      * Cuándo se guardó por última vez con Guardar de USB-config (milisegundos
      * desde 1970); 0 si nunca. El sonido del panel lateral no lo cambia.
      */
     val savedAt: Long = 0L,
+    /**
+     * El Internet del maletín: la red del módem Wi-Fi que viene adentro de
+     * cada maletín (cada uno con su nombre y su clave). Se carga en
+     * Configuración → Conexión y redes y no la pisa el Guardar de USB-config
+     * (ver [ConfigStore.saveSuitcaseWifi]). Vacío: sin configurar.
+     */
+    val suitcaseSsid: String = "",
+    val suitcasePassword: String = "",
+    /** Si Android ya aceptó guardar esa red (su ventana «¿Guardar esta red?»). */
+    val suitcaseSavedInAndroid: Boolean = false,
 ) {
+    /** Si hay un Internet del maletín cargado. */
+    fun suitcaseConfigured(): Boolean = suitcaseSsid.isNotBlank()
+
     /** Qué equipo va en cada puerto del YKUSH3, para la pantalla. Un puerto sin equipo queda "libre". */
     fun ykushPortRoles(): List<Txt> = (1..YKUSH_PORTS).map { port ->
         val roles = listOfNotNull(
@@ -127,9 +141,9 @@ const val DEFAULT_HEADSET = "H390"
 const val CALL_AUDIO_HEADSET = "auricular"
 const val CALL_AUDIO_SPEAKER = "parlante"
 
-/** La salida guardada: un valor vacío o desconocido se lee como auricular, el de fábrica. */
+/** La salida guardada: un valor vacío o desconocido se lee como parlante, el de fábrica. */
 fun callAudioOutputOrDefault(saved: String?): String =
-    if (saved == CALL_AUDIO_SPEAKER) CALL_AUDIO_SPEAKER else CALL_AUDIO_HEADSET
+    if (saved == CALL_AUDIO_HEADSET) CALL_AUDIO_HEADSET else CALL_AUDIO_SPEAKER
 
 /** Un PIN vacío en la configuración vuelve al de fábrica; los espacios no cuentan. */
 fun pinAccepted(entered: String?, configured: String?): Boolean {

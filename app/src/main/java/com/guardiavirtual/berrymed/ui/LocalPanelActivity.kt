@@ -230,6 +230,7 @@ class LocalPanelActivity : AppCompatActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
         binding = ActivityLocalPanelBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        SoftSwitch.arrive(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // Si la tablet se encendió y se abrió directo el panel, el servicio puede no estar corriendo.
         ContextCompat.startForegroundService(this, Intent(this, MonitorService::class.java))
@@ -249,7 +250,9 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.enterButton.setOnClickListener { tryUnlock() }
         binding.lockBackButton.setOnClickListener { goHome() }
         binding.finishButton.setOnClickListener { showFinish(true) }
-        binding.contrastButton.setOnClickListener { UiMode.toggle(this) }
+        binding.contrastButton.setOnClickListener { SoftSwitch.run(this) { UiMode.toggle(this) } }
+        // El dibujo es a dónde lleva: la luna pasa a oscuro, el sol a claro.
+        binding.contrastButton.setIconResource(if (UiMode.isLight(this)) R.drawable.ic_mode_moon else R.drawable.ic_mode_sun)
         binding.contrastButton.contentDescription =
             getString(if (UiMode.isLight(this)) R.string.local_mode_dark else R.string.local_mode_light)
         binding.finishCancel.setOnClickListener { showFinish(false) }
@@ -374,7 +377,7 @@ class LocalPanelActivity : AppCompatActivity() {
         }
         panel.onAudioChoice = { choice -> runtime().setCallAudioOutput(choice) }
         panel.onAction = { action -> StatusPanelActions.handle(this, runtime(), permissions, action) }
-        panel.onSwitchMode = { switchToKiosk() }
+        // «Volver al inicio» y la casita del riel: a las tres tarjetas, nunca directo a ONDOCTOR365.
         panel.onHome = { askGoHome() }
     }
 
@@ -417,27 +420,9 @@ class LocalPanelActivity : AppCompatActivity() {
     }
 
     /**
-     * Local → Remoto. Desbloqueado se confirma y sale por el mismo camino de
-     * Finalizar (finish, y onPause corta el modo con stopLocal); en la
-     * pantalla de espera todavía no empezó nada, así que va sin preguntar.
-     */
-    private fun switchToKiosk() {
-        if (!unlocked) {
-            openKioskAndFinish()
-            return
-        }
-        modeDialog?.dismiss()
-        modeDialog = ModeSwitchDialog.show(
-            this,
-            title = R.string.mode_to_remote_title,
-            body = R.string.mode_to_remote_body,
-            action = R.string.mode_to_remote_action,
-        ) { openKioskAndFinish() }
-    }
-
-    /**
-     * La casita: a Inicio. Desbloqueado se confirma, como volver a
-     * ONDOCTOR365; en la pantalla de espera todavía no empezó nada.
+     * «Volver al inicio»: a las tres tarjetas. Desbloqueado se confirma,
+     * porque corta el Panel Local; en la pantalla de espera todavía no
+     * empezó nada.
      */
     private fun askGoHome() {
         if (!unlocked) {
@@ -456,11 +441,6 @@ class LocalPanelActivity : AppCompatActivity() {
     /** Sale a Inicio: finish corta el modo local en onPause, como Finalizar. */
     private fun goHome() {
         startActivity(Intent(this, HomeActivity::class.java))
-        finish()
-    }
-
-    private fun openKioskAndFinish() {
-        startActivity(Intent(this, KioskActivity::class.java))
         finish()
     }
 
@@ -952,6 +932,7 @@ class LocalPanelActivity : AppCompatActivity() {
             onRate = { rate ->
                 if (otoscope !== source) return@open
                 otoscopeFps = rate.roundToInt()
+                runtime.localOtoscopeImage = true
                 if (low.rate(rate, System.nanoTime())) {
                     runtime.log("[OTOSCOPIO] La imagen ${source.logName} viene a ${rate.roundToInt()} cuadros/s")
                 }
@@ -973,6 +954,7 @@ class LocalPanelActivity : AppCompatActivity() {
         otoscopeOpened = false
         otoscopeFps = null
         val runtime = runtime()
+        runtime.localOtoscopeImage = false
         if (source == null) {
             runtime.localOtoscopeOff()
         } else {

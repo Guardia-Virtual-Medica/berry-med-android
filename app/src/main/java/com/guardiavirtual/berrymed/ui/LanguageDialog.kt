@@ -18,6 +18,8 @@ import com.guardiavirtual.berrymed.i18n.AppLanguage
  * Elegir otro idioma llama a [onPick]; el mismo lo cierra sin más.
  */
 class LanguageDialog private constructor(private val binding: DialogLanguageBinding) {
+    val showing: Boolean get() = binding.root.parent != null
+
     fun dismiss() {
         (binding.root.parent as? ViewGroup)?.removeView(binding.root)
     }
