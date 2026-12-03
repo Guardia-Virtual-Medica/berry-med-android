@@ -297,7 +297,7 @@ Para probar el audio y los instrumentos, seguí la sección [Probar el Panel Loc
 Con los colores, las letras y los botones del [Panel Local](#panel-local), para que se lean como una sola app:
 
 - **Cabecera**: la **flecha**, que hace lo mismo que atrás (cierra USB-config o vuelve a [Inicio](#inicio)); el breadcrumb **Inicio › Configuración** (con **› USB-config** si el formulario está abierto; Inicio y Configuración se tocan para volver ahí); el título "Configuración del Maletín de atención" y, debajo, **Última actualización de USB-config** con la fecha y la hora del último **Guardar y aplicar** (el sonido del panel lateral no la cambia; si se guardó antes de esta versión dice "sin registro todavía"); los chips **Plaqueta**, **Pusher** y **Termómetro** (punto verde conectado, ámbar conectado sin mediciones todavía, gris sin conectar) y la **ruedita**, con **Pedir permiso USB**, **Evitar que se duerma** y **Ajustes de Android** (con Berry Med como pantalla de inicio, el camino a los ajustes de la tablet).
-- **Permisos y red al abrir**: Inicio, la pantalla principal, el kiosco y el Panel Local piden juntos, al abrirse, los permisos de la app que falten (cámara, micrófono, ubicación y, desde Android 13, notificaciones). Si después de 5 s al abrir no hay Wi-Fi, aparece **Sin conexión** («Elegí una red Wi-Fi para usar el maletín.») con **Elegir red**, que abre el panel de Wi-Fi de Android, y **Ahora no**. Se muestra una vez cada vez que se abre la pantalla, se cierra solo al volver la red y no aparece arriba del PIN de Configuración, de la espera del Panel Local ni de otro diálogo.
+- **Permisos y red al abrir**: Inicio, la pantalla principal, el kiosco y el Panel Local piden juntos, al abrirse, los permisos de la app que falten (cámara, micrófono, ubicación y, desde Android 13, notificaciones). Desde la 1.6.0, si después de 10 s al abrir la app no hay internet, aparece **El maletín no tiene internet** con el **Internet del maletín** (la red del módem del maletín, que se carga en Configuración → **Conexión y redes**), **Conectar a otra red Wi-Fi**, **Probar conexión** (puntaje de 1 a 100) y **Ahora no**. El mismo cartel sale al entrar a ONDOCTOR365 sin conexión y al tocar el Wi-Fi del panel lateral. Si el Internet del maletín no tiene servicio (sin saldo o sin señal), ofrece primero otra red. No aparece arriba del PIN de Configuración, de la espera del Panel Local ni de otro diálogo.
 - **Vitales**: FC, SpO₂, Resp, Temp y PA en tarjetas, cada una en su color fijo, como en el panel.
 - **Estado**: lo que hace la plaqueta, el último dato, Pusher, el termómetro, el hub, la sesión y el último envío.
 - **Botones**: **USB-config** (abre la configuración) y **Testing**. ONDOCTOR365 y el Panel Local se abren desde [Inicio](#inicio).
@@ -512,7 +512,7 @@ Los tests no necesitan la plaqueta. `local.properties` (la ruta del SDK) es de c
 Cada versión publicada tiene su APK en [Releases](https://github.com/Guardia-Virtual-Medica/berry-med-android/releases), con el SHA-256 en las notas. No hay CI: el APK de la release se compila a mano (`assembleDebug`), se copia como `ondoctor365-suitcase-android-<versionName>.apk` (hasta la 1.5.0 se llamaba `berry-med-<versionName>.apk`) y se sube con `gh release create v<versionName> ondoctor365-suitcase-android-<versionName>.apk`. Para instalarlo en la tablet conectada por USB:
 
 ```bash
-adb install -r -g ondoctor365-suitcase-android-1.5.2.apk
+adb install -r -g ondoctor365-suitcase-android-1.6.0.apk
 ```
 
 O, recién compilado:
