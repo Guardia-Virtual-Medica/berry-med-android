@@ -100,6 +100,13 @@
         <item name="android:fontFamily">@font/barlow_medium</item>
     </style>
 
+    <!-- La tapa de SoftSwitch: transparente y sin animación propia; el fundido lo hace ella. -->
+    <style name="Theme.BerryMed.Cover" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+    </style>
+
     <style name="Panel" />
 
     <style name="Panel.Text">
@@ -273,6 +280,17 @@
     <style name="Panel.Button.Secondary" />
 
     <!-- El secundario de las cabeceras (Congelar, volver al ECG, Cancelar): 44 dp para no agrandarlas. -->
+    <!-- Una tecla del PIN de Inicio: grande para el dedo, con el número bien a la vista. -->
+    <style name="Pin.Key" parent="Panel.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">60dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">5dp</item>
+        <item name="android:layout_marginEnd">5dp</item>
+        <item name="android:fontFamily">@font/barlow_semi_condensed_semibold</item>
+        <item name="android:textSize">26sp</item>
+    </style>
+
     <style name="Panel.Button.Outline">
         <item name="android:layout_height">48dp</item>
     </style>

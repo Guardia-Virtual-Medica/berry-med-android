@@ -103,7 +103,7 @@
                     android:layout_marginEnd="12dp"
                     android:paddingStart="0dp"
                     android:paddingEnd="0dp"
-                    app:icon="@drawable/ic_contrast"
+                    app:icon="@drawable/ic_mode_sun"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp" />
 
@@ -221,18 +221,18 @@
         android:focusable="true"
         android:visibility="gone">
 
-        <!-- Más arriba del centro, como el del Panel Local: el teclado no tapa los botones. -->
+        <!-- Arriba, no al centro: con el teclado propio entra entera y se ve primero. -->
         <LinearLayout
             android:id="@+id/pinCard"
             android:layout_width="440dp"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="32dp"
             android:background="@drawable/panel_card"
             android:clickable="true"
             android:focusable="true"
             android:orientation="vertical"
-            android:padding="28dp"
-            android:translationY="-37dp">
+            android:padding="28dp">
 
             <TextView
                 style="@style/Panel.Text"
@@ -286,6 +286,113 @@
                 android:minHeight="20dp"
                 android:textColor="@color/warn"
                 android:textSize="15sp" />
+
+            <!-- El teclado del PIN: sólo números, sin el de Android (que trae símbolos y tapaba los botones). -->
+            <LinearLayout
+                android:id="@+id/pinKeypad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-5dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="-5dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey1"
+                        style="@style/Pin.Key" />
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey2"
+                        style="@style/Pin.Key" />
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey3"
+                        style="@style/Pin.Key" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey4"
+                        style="@style/Pin.Key" />
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey5"
+                        style="@style/Pin.Key" />
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey6"
+                        style="@style/Pin.Key" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey7"
+                        style="@style/Pin.Key" />
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey8"
+                        style="@style/Pin.Key" />
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey9"
+                        style="@style/Pin.Key" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <!-- Del ancho de una tecla, con sus márgenes: la fila queda alineada con las de arriba. -->
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_marginStart="5dp"
+                        android:layout_marginEnd="5dp"
+                        android:layout_weight="1" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinKey0"
+                        style="@style/Pin.Key" />
+
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinDelete"
+                        style="@style/Pin.Key"
+                        android:contentDescription="@string/pin_delete"
+                        app:icon="@drawable/ic_backspace"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="26dp" />
+                </LinearLayout>
+            </LinearLayout>
+
 
             <LinearLayout
                 android:layout_width="match_parent"

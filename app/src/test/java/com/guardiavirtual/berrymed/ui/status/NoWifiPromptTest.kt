@@ -61,4 +61,12 @@ class NoWifiPromptTest {
         // Se cerró lo de arriba: aparece enseguida, la espera ya pasó.
         assertEquals(Step.SHOW, p.next(10_500, connected = false, showing = false, blocked = false))
     }
+
+    @Test
+    fun byDefaultItWaitsTenSecondsForAndroidToSwitchOnItsOwn() {
+        val p = NoWifiPrompt()
+        p.next(0, connected = false, showing = false, blocked = false)
+        assertEquals(Step.NOTHING, p.next(9_999, connected = false, showing = false, blocked = false))
+        assertEquals(Step.SHOW, p.next(10_000, connected = false, showing = false, blocked = false))
+    }
 }

@@ -5,8 +5,10 @@ package com.guardiavirtual.berrymed.ui.status
  * Cuándo mostrar el aviso «Sin conexión», sin Android. Lo pregunta la
  * pantalla en cada refresco (medio segundo):
  *
- * - aparece después de [graceMs] seguidos sin Wi-Fi: al prender la tablet la
- *   red tarda en subir y no hace falta asustar a nadie;
+ * - aparece después de [graceMs] seguidos sin internet: al prender la tablet
+ *   la red tarda en subir, y si se cae una red guardada Android suele pasarse
+ *   solo a otra (el Internet del maletín) en esos segundos. No hace falta
+ *   asustar a nadie;
  * - una vez por apertura de la pantalla ([restart] en `onStart`), no en cada
  *   refresco: «Ahora no» lo deja cerrado;
  * - se cierra solo cuando llega la red;
@@ -42,7 +44,7 @@ class NoWifiPrompt(private val graceMs: Long = GRACE_MS) {
     }
 
     companion object {
-        /** Lo que se espera sin red antes de avisar. */
-        const val GRACE_MS = 5_000L
+        /** Lo que se espera sin internet antes de preguntar: le da tiempo a Android a pasarse solo a otra red guardada. */
+        const val GRACE_MS = 10_000L
     }
 }

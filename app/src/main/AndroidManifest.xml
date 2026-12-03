@@ -15,6 +15,8 @@
         «Wi-Fi». Desde Android 12 la precisa se pide junto con la aproximada.
     -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Buscar las redes cercanas en Conexión y redes y sugerir el Internet del maletín (Android 10). -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -53,6 +55,7 @@
 
     <application
         android:name=".BerryMedApp"
+        android:nativeHeapZeroInitialized="true"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -83,7 +86,7 @@
         -->
         <activity
             android:name=".ui.HomeActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
@@ -109,6 +112,14 @@
             android:theme="@style/Theme.BerryMed.Panel"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Configuración → Conexión y redes: el Internet del maletín y «Probar conexión». Sólo desde la configuración. -->
+        <activity
+            android:name=".ui.NetworkActivity"
+            android:configChanges="orientation|screenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.BerryMed.Panel"
+            android:windowSoftInputMode="adjustResize" />
+
         <!--
             El kiosco de OnDoctor dentro de Berry Med, como hacía la app del proveedor:
             un WebView a pantalla completa. Se abre desde Inicio o con su ícono.
@@ -118,7 +129,7 @@
         -->
         <activity
             android:name=".ui.KioskActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize|uiMode|locale|layoutDirection"
             android:excludeFromRecents="false"
             android:exported="true"
             android:launchMode="singleTask"
@@ -143,6 +154,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+
+        <!-- La tapa del cambio de idioma y de claro/oscuro (SoftSwitch): no se rearma con esos cambios. -->
+        <activity
+            android:name=".ui.SwitchCover"
+            android:configChanges="uiMode|locale|layoutDirection|orientation|screenSize|screenLayout|keyboard|keyboardHidden|smallestScreenSize|density|fontScale"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.BerryMed.Cover" />
 
         <activity
             android:name=".ui.TestingActivity"

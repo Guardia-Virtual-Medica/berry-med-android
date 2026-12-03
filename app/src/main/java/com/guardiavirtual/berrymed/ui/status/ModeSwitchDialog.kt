@@ -10,8 +10,7 @@ import com.guardiavirtual.berrymed.ui.UiScale
 
 /**
  * El diálogo de cambio de modo (`dialog_mode_switch.xml`), con el estilo del
- * de Finalizar. Va arriba de toda la pantalla, panel lateral incluido. Lo
- * usa también el aviso «Sin conexión» ([NoWifiNotice]).
+ * de Finalizar. Va arriba de toda la pantalla, panel lateral incluido.
  * Cancelar y tocar fuera de la tarjeta lo cierran. Se infla a la escala de
  * diseño ([UiScale]), también encima del kiosco.
  */

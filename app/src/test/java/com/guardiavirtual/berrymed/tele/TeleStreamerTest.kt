@@ -21,6 +21,12 @@ class TeleStreamerTest {
         var connectError: Txt? = null
         var publishError: Txt? = null
 
+        /** Lo que hace la publicación mientras "espera": para simular un corte que llega de otro hilo. */
+        var duringPublish: (Instrument) -> Unit = {}
+        var sawWaitingImage = false
+        var sawCancelled = false
+        lateinit var streamer: TeleStreamer
+
         override fun blocked(instrument: Instrument): Txt? = blockedReason
 
         override fun connect(credentials: TeleCredentials): Txt? {
@@ -28,8 +34,12 @@ class TeleStreamerTest {
             return connectError
         }
 
-        override fun publish(instrument: Instrument): Txt? {
+        override fun publish(instrument: Instrument, cancelled: () -> Boolean): Txt? {
             calls += "publish ${instrument.logName}"
+            sawWaitingImage = streamer.status.waitingImage
+            duringPublish(instrument)
+            sawCancelled = cancelled()
+            if (sawCancelled) return FirstFrame.CANCELLED
             return publishError
         }
 
@@ -45,7 +55,9 @@ class TeleStreamerTest {
     private var now = 1_000_000L
     private val backend = FakeBackend()
     private val logs = ArrayList<String>()
-    private val streamer = TeleStreamer(backend, log = { logs += it }, logText = ::es, executor = { it.run() }, clock = { now })
+    private val streamer = TeleStreamer(backend, log = { logs += it }, logText = ::es, executor = { it.run() }, clock = { now }).also {
+        backend.streamer = it
+    }
 
     /** Un JWT de mentira (sin firma válida): sólo importan la sala y el vencimiento. */
     private fun jwt(room: String): String {
@@ -263,7 +275,7 @@ class TeleStreamerTest {
     @Test
     fun anExceptionDoesNotEscapeAndReleasesEverything() {
         val failing = object : TeleBackend by backend {
-            override fun publish(instrument: Instrument): Txt? = throw IllegalStateException("roto")
+            override fun publish(instrument: Instrument, cancelled: () -> Boolean): Txt? = throw IllegalStateException("roto")
         }
         val logs = ArrayList<String>()
         val streamer = TeleStreamer(failing, log = { logs += it }, logText = ::es, executor = { it.run() }, clock = { now })
@@ -317,5 +329,49 @@ class TeleStreamerTest {
         streamer.roomLost("signal_close")
         assertEquals("Se cortó la sala: signal_close", streamer.status.message?.let(::es))
         assertTrue("[TELE] Se cortó la sala: signal_close" in logs, logs.joinToString("\n"))
+    }
+
+    @Test
+    fun theOtoscopeWaitsForItsImageWithTheNoticeAndTheStethoscopeDoesNot() {
+        streamer.onKioskToken(first)
+        start(Instrument.OTOSCOPE)
+        assertTrue(backend.sawWaitingImage)
+        assertEquals(false, streamer.status.waitingImage)
+        assertEquals(Instrument.OTOSCOPE, streamer.status.instrument)
+        start(Instrument.STETHOSCOPE)
+        assertEquals(false, backend.sawWaitingImage)
+    }
+
+    @Test
+    fun aStopWhileWaitingCutsTheWaitAtOnce() {
+        streamer.onKioskToken(first)
+        // El stop llega mientras la publicación espera: corta antes de que le toque su turno.
+        backend.duringPublish = { stop(Instrument.OTOSCOPE) }
+        start(Instrument.OTOSCOPE)
+        assertTrue(backend.sawCancelled)
+        assertNull(streamer.status.instrument)
+        assertEquals(false, streamer.status.waitingImage)
+    }
+
+    @Test
+    fun theKioskBackHomeCutsTheWaitToo() {
+        streamer.onKioskToken(first)
+        backend.duringPublish = { streamer.onKioskHome() }
+        start(Instrument.OTOSCOPE)
+        assertTrue(backend.sawCancelled)
+    }
+
+    @Test
+    fun theSameStartAgainDoesNotCutTheWait() {
+        streamer.onKioskToken(first)
+        var again = true
+        backend.duringPublish = {
+            if (again) {
+                again = false
+                start(Instrument.OTOSCOPE)
+            }
+        }
+        start(Instrument.OTOSCOPE)
+        assertEquals(false, backend.sawCancelled)
     }
 }

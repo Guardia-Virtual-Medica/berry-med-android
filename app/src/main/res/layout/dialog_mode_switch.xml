@@ -28,7 +28,7 @@
             style="@style/Panel.Text"
             android:fontFamily="@font/barlow_semibold"
             android:textSize="22sp"
-            tools:text="@string/mode_to_local_title" />
+            tools:text="@string/home_from_local_title" />
 
         <TextView
             android:id="@+id/modeBody"
@@ -37,7 +37,7 @@
             android:layout_marginTop="12dp"
             android:lineSpacingMultiplier="1.45"
             android:textColor="@color/body"
-            tools:text="@string/mode_to_local_body" />
+            tools:text="@string/home_from_local_body" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -58,7 +58,7 @@
                 style="@style/Status.DialogAction"
                 android:layout_width="wrap_content"
                 android:layout_marginStart="10dp"
-                tools:text="@string/mode_to_local_action" />
+                tools:text="@string/home_from_local_action" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
