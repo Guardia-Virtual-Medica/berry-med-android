@@ -328,3 +328,9 @@ Visto en la tablet de pruebas y confirmado con el código del proveedor Koplak, 
 - La 1.5.2 se había instalado en la tablet de pruebas encima de esa rama y, con versionCode 21 contra 20, Android no dejaba volver a instalarla. Desde acá las ramas nuevas salen de `main` para no pisarse en la tablet.
 - Internet del maletín, opción B: la app no es administradora del dispositivo, así que no se conecta sola. Guarda la red del módem en Android (`ACTION_WIFI_ADD_NETWORKS` desde Android 11, sugerencias en Android 10) y **Conectar** abre el panel de Wi-Fi de Android con el nombre a tocar. Cada maletín tiene su módem, con su nombre y su clave: se carga detrás del PIN.
 - **Probar conexión** mide lo que necesita una videollamada (señal Wi-Fi, latencia, jitter y pérdida contra el origen del kiosco; bajada y subida contra Cloudflare, 5 s cada una) y da un puntaje de 1 a 100: verde desde 70, amarillo desde 40. Con subida, latencia o pérdida malas no pasa de 39. Una prueba mala baja las barritas del Wi-Fi en el panel lateral durante 15 minutos en esa misma red.
+
+### La batería del maletín llega a `main` (1.7.0)
+
+- La 1.7.0 (versionCode 23) sale de la 1.6.0 con el plan 20 entero: el porcentaje de la batería del maletín en el panel lateral con el rayito mientras carga, los avisos con 25 % y con 10 %, Configuración → **Uso de batería** con el historial de 7 días sólo en la tablet, y en Avanzado la carga que pide la batería y los contadores del bus.
+- El monitor SMBus del CH1000 se reconoce sólo por `whois` (934201…): el termómetro no puede tomar un ESP32-C3 que no respondió o que respondió otro tipo.
+- Sin probar todavía con el monitor real ni con el firmware nuevo en una tablet: la validación del plan 20 queda para la primera instalación.
