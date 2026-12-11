@@ -291,7 +291,8 @@ Visto en la tablet de pruebas y confirmado con el código del proveedor Koplak, 
 - **Se reconoce sólo por `whois`.** El termómetro Viproud, el BBLove, el tensiómetro U90B, el oxímetro Berry y el monitor son todos ESP32-C3: el VID:PID no distingue nada y adivinar por el JSON o las tramas es frágil. Cada uno responde un número de catálogo `TTBBMMFFRR` (tipo, marca, modelo, firmware, registro): el monitor `9342010100`, los termómetros BBLove `0417010100` y Viproud `0416010000`, los oxímetros Femmto `0141011300` y Berry `0100000400`. El monitor se reconoce por `934201` (sin el firmware, que cambia). Hasta que responde, el termómetro y la plaqueta no tocan un `303A:1001`, y el termómetro sólo toma uno de tipo `04`.
 - **Avisos:** con 25 % uno, una vez por cada vez que baja (con 3 puntos de histéresis, para que no se repita en el borde); con 10 % uno rojo que vuelve cada 5 minutos mientras no se enchufe. Al enchufar se cierran solos. El `low_battery` del equipo (15 %) cuenta como bajo, no como crítico.
 - **Consultas:** cada 30 s con la app adelante y cada 60 s si no; el cargador y el pack avisan solos (firmware del 11 de diciembre), así que no hace falta preguntar más seguido. Es un mensaje por USB, no tráfico de red.
-- El historial de carga se guarda **sólo en la tablet** (PR 2, Configuración → Uso de batería).
+- El historial de carga se guarda **sólo en la tablet**, 7 días, una muestra por minuto (PR 2, Configuración → Uso de batería). No se manda a OnDoctor.
+- En el panel lateral, **sólo el porcentaje y el rayito**: el estado en palabras («Cargando», «Quedan 3 h») va en Uso de batería y en Testing.
 
 ## Pendiente
 
@@ -327,3 +328,9 @@ Visto en la tablet de pruebas y confirmado con el código del proveedor Koplak, 
 - La 1.5.2 se había instalado en la tablet de pruebas encima de esa rama y, con versionCode 21 contra 20, Android no dejaba volver a instalarla. Desde acá las ramas nuevas salen de `main` para no pisarse en la tablet.
 - Internet del maletín, opción B: la app no es administradora del dispositivo, así que no se conecta sola. Guarda la red del módem en Android (`ACTION_WIFI_ADD_NETWORKS` desde Android 11, sugerencias en Android 10) y **Conectar** abre el panel de Wi-Fi de Android con el nombre a tocar. Cada maletín tiene su módem, con su nombre y su clave: se carga detrás del PIN.
 - **Probar conexión** mide lo que necesita una videollamada (señal Wi-Fi, latencia, jitter y pérdida contra el origen del kiosco; bajada y subida contra Cloudflare, 5 s cada una) y da un puntaje de 1 a 100: verde desde 70, amarillo desde 40. Con subida, latencia o pérdida malas no pasa de 39. Una prueba mala baja las barritas del Wi-Fi en el panel lateral durante 15 minutos en esa misma red.
+
+### La batería del maletín llega a `main` (1.7.0)
+
+- La 1.7.0 (versionCode 23) sale de la 1.6.0 con el plan 20 entero: el porcentaje de la batería del maletín en el panel lateral con el rayito mientras carga, los avisos con 25 % y con 10 %, Configuración → **Uso de batería** con el historial de 7 días sólo en la tablet, y en Avanzado la carga que pide la batería y los contadores del bus.
+- El monitor SMBus del CH1000 se reconoce sólo por `whois` (934201…): el termómetro no puede tomar un ESP32-C3 que no respondió o que respondió otro tipo.
+- Sin probar todavía con el monitor real ni con el firmware nuevo en una tablet: la validación del plan 20 queda para la primera instalación.

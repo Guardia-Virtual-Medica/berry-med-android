@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Configuración → Uso de batería (BatteryActivity, plan 20): ahora, el
+    resumen, el gráfico de la carga (24 h o 7 días), el estado de la batería,
+    los eventos y, plegado, lo avanzado. Con la cabecera de Configuración.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/batteryRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical"
+    tools:ignore="Overdraw">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/batteryBack"
+            style="@style/Panel.Button.Secondary"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/config_title"
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="22dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/crumbHome"
+                    style="@style/Crumb.Link"
+                    android:text="@string/crumb_home" />
+
+                <TextView style="@style/Crumb.Separator" />
+
+                <TextView
+                    android:id="@+id/crumbConfig"
+                    style="@style/Crumb.Link"
+                    android:text="@string/config_title" />
+
+                <TextView style="@style/Crumb.Separator" />
+
+                <TextView
+                    style="@style/Crumb"
+                    android:text="@string/battery_title" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Panel.Text.Title"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="@string/battery_title"
+                android:textSize="22sp" />
+
+            <TextView
+                style="@style/Panel.Text"
+                android:layout_width="match_parent"
+                android:layout_marginTop="2dp"
+                android:text="@string/battery_subtitle"
+                android:textColor="@color/muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        android:id="@+id/batteryScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <!-- Ahora y el resumen, lado a lado. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/panel_card"
+                    android:baselineAligned="false"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="20dp">
+
+                    <FrameLayout
+                        android:id="@+id/nowBox"
+                        android:layout_width="64dp"
+                        android:layout_height="64dp"
+                        android:background="@drawable/panel_icon_box"
+                        android:importantForAccessibility="no">
+
+                        <com.guardiavirtual.berrymed.ui.status.BatteryIconView
+                            android:id="@+id/nowIcon"
+                            android:layout_width="40dp"
+                            android:layout_height="21dp"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            tools:ignore="UseCompoundDrawables">
+
+                            <TextView
+                                android:id="@+id/nowPercent"
+                                style="@style/Panel.Text"
+                                android:fontFamily="@font/barlow_semi_condensed_semibold"
+                                android:fontFeatureSettings="tnum"
+                                android:textSize="40sp"
+                                tools:text="56%" />
+
+                            <ImageView
+                                android:id="@+id/nowBolt"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="4dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_bolt"
+                                android:visibility="gone"
+                                app:tint="@color/text2" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/nowState"
+                            style="@style/Panel.Text"
+                            android:layout_width="wrap_content"
+                            android:textColor="@color/muted"
+                            android:textSize="15sp"
+                            tools:text="Quedan 3 h 20 min" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="2"
+                    android:background="@drawable/panel_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        style="@style/Panel.Text.Caps"
+                        android:text="@string/battery_summary_title" />
+
+                    <TextView
+                        android:id="@+id/summaryFull"
+                        style="@style/Panel.Text"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="10dp"
+                        android:textSize="15sp"
+                        tools:text="Última carga completa: hoy 08:40" />
+
+                    <TextView
+                        android:id="@+id/summaryUse"
+                        style="@style/Panel.Text"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="6dp"
+                        android:textSize="15sp"
+                        tools:text="Desde la última carga: 4 h 20 min de uso" />
+
+                    <TextView
+                        android:id="@+id/summaryDay"
+                        style="@style/Panel.Text"
+                        android:layout_width="match_parent"
+                        android:layout_marginTop="6dp"
+                        android:textSize="15sp"
+                        tools:text="Últimas 24 h: 15 h con batería, 6 h cargando, 3 h sin datos" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- El gráfico de la carga. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/panel_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/Panel.Text.Caps"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:text="@string/battery_chart_title" />
+
+                    <!-- La leyenda del fondo verde. -->
+                    <View
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:background="@color/ok"
+                        android:alpha="0.3" />
+
+                    <TextView
+                        style="@style/Panel.Text.Small"
+                        android:layout_marginStart="6dp"
+                        android:layout_marginEnd="16dp"
+                        android:text="@string/battery_chart_plugged" />
+
+                    <LinearLayout
+                        android:layout_width="220dp"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/rangeDay"
+                            style="@style/Status.Segment"
+                            android:layout_height="40dp"
+                            android:fontFamily="@font/barlow_semibold"
+                            android:text="@string/battery_range_day"
+                            android:textColor="@color/panel_segment_text"
+                            android:textSize="15sp" />
+
+                        <TextView
+                            android:id="@+id/rangeWeek"
+                            style="@style/Status.Segment"
+                            android:layout_height="40dp"
+                            android:layout_marginStart="6dp"
+                            android:fontFamily="@font/barlow_semibold"
+                            android:text="@string/battery_range_week"
+                            android:textColor="@color/panel_segment_text"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <com.guardiavirtual.berrymed.ui.BatteryChartView
+                    android:id="@+id/chart"
+                    android:layout_width="match_parent"
+                    android:layout_height="240dp"
+                    android:layout_marginTop="12dp" />
+            </LinearLayout>
+
+            <!-- El estado de la batería y los eventos, lado a lado. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/panel_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        style="@style/Panel.Text.Caps"
+                        android:text="@string/battery_health_title" />
+
+                    <LinearLayout
+                        android:id="@+id/healthRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/panel_card"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        style="@style/Panel.Text.Caps"
+                        android:text="@string/battery_events_title" />
+
+                    <LinearLayout
+                        android:id="@+id/eventRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Avanzado, plegado: lo que sirve para diagnosticar. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/panel_card"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:id="@+id/advancedToggle"
+                    style="@style/Panel.Text.Caps"
+                    android:layout_width="match_parent"
+                    android:background="?attr/selectableItemBackground"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="40dp"
+                    android:text="@string/battery_advanced"
+                    app:drawableEndCompat="@drawable/ic_chevron_right"
+                    app:drawableTint="@color/faint" />
+
+                <LinearLayout
+                    android:id="@+id/advancedRows"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

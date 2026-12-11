@@ -206,6 +206,20 @@ Sirve para la validación con el equipo real y para soporte.
 - Los avisos salen en Inicio, en el kiosco (también durante la teleconsulta) y en el Panel Local. El de 25 % se cierra tocando fuera; el de 10 % sólo con «Entendido». No suenan: un pitido se confundiría con las alarmas clínicas.
 - Sin compilar contra el equipo real: el firmware nuevo todavía no se probó. Ver la validación de abajo.
 
+## Hecho en el PR 2 (11 dic 2026)
+
+- Puntos 6 y 7: `service/BatteryHistory.kt` (el archivo por día y el guardado), `service/BatteryUsage.kt` (tramos, huecos, totales, última carga completa, uso desde que se desenchufó y eventos, puros), `ui/BatteryChartView.kt` y `ui/BatteryActivity.kt`, con el botón **Uso de batería** en Configuración.
+- El historial lo anota el hilo del monitor (`BatteryLink`) después de cada respuesta y de cada aviso, así se guarda también con la pantalla apagada mientras corre el servicio.
+- El gráfico sigue la guía de visualización: una serie (sin leyenda, la nombra el título) en `primary`, las líneas de 25 % y 10 % en `warn` y `alarm` con su número, el fondo verde de enchufada con su leyenda, líneas cortadas en los huecos, y al tocar una línea vertical con la hora y el porcentaje.
+- Lo que el plan pedía y no entró, la tensión y la corriente de carga pedidas, los contadores de `stats` y el rayo del gráfico, quedó para el PR 3.
+- Sin probar en una tablet: no había emulador ni equipo conectado.
+
+## Hecho en el PR 3 (11 dic 2026)
+
+- Avanzado suma la **tensión y la corriente de carga pedidas** (`ChargingVoltage` y `ChargingCurrent`; si el registro no se leyó, lo que la batería difundió al cargador en `bcast`) y los **contadores del bus** (`stats`), con su nombre del firmware porque son para el electrónico.
+- El gráfico pone un **rayito** arriba de cada tramo enchufada más ancho que el rayito.
+- El PR 2 (#60) quedó fusionado en `battery-level` después de que esa rama entrara a `main`: este PR lo lleva a `main`.
+
 ## Cómo se entrega
 
 Dos PR, cada uno revisado antes de mergear:

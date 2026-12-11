@@ -47,6 +47,9 @@ object BatteryProtocol {
         val alarm = obj.objOrNull("bcast")?.objOrNull("AlarmWarning_broadcast")?.objOrNull("flags")
         fun flag(name: String) = status?.bool(name) == true || alarm?.bool(name) == true
         fun reg(name: String) = regs?.objOrNull(name)
+        val bcast = obj.objOrNull("bcast")
+        // Lo que la batería le pide al cargador: el registro si se leyó, si no lo que difundió por el bus.
+        fun charging(name: String) = reg(name)?.int("value") ?: bcast?.objOrNull("${name}_broadcast")?.int("value")
         val cells = listOf("CellVoltage1", "CellVoltage2", "CellVoltage3", "CellVoltage4").mapNotNull { reg(it)?.int("value") }
         return BatteryReading(
             tsMs = obj.long("ts_ms"),
@@ -76,6 +79,12 @@ object BatteryProtocol {
             manufacturer = reg("ManufacturerName")?.str("value"),
             manufactureDate = reg("ManufacturerDate")?.str("value"),
             cellsMv = cells,
+            chargingVoltageMv = charging("ChargingVoltage"),
+            chargingCurrentMa = charging("ChargingCurrent"),
+            stats = obj.objOrNull("stats")?.entrySet()
+                ?.mapNotNull { (name, v) -> v.takeIf { it.isJsonPrimitive && it.asJsonPrimitive.isNumber }?.let { name to it.asLong } }
+                ?.toMap()
+                .orEmpty(),
         )
     }
 
@@ -173,4 +182,10 @@ data class BatteryReading(
     val manufactureDate: String? = null,
     /** Las tensiones de celda informadas (hasta 4), sin las null. */
     val cellsMv: List<Int> = emptyList(),
+    /** ChargingVoltage: la tensión que la batería le pide al cargador. */
+    val chargingVoltageMv: Int? = null,
+    /** ChargingCurrent: la corriente que la batería le pide al cargador; 0 es «no cargar». */
+    val chargingCurrentMa: Int? = null,
+    /** Los contadores de diagnóstico del bus (`stats`), en el orden del equipo, sin los null. */
+    val stats: Map<String, Long> = emptyMap(),
 )
