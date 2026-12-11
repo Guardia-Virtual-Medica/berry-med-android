@@ -25,6 +25,7 @@ import com.guardiavirtual.berrymed.i18n.AppLocale
 import com.guardiavirtual.berrymed.i18n.LanguageSwitch
 import com.guardiavirtual.berrymed.i18n.resolve
 import com.guardiavirtual.berrymed.service.MonitorService
+import com.guardiavirtual.berrymed.ui.status.BatteryNotice
 import com.guardiavirtual.berrymed.ui.status.PanelMode
 import com.guardiavirtual.berrymed.ui.status.ConnectionNotice
 import com.guardiavirtual.berrymed.ui.status.ConnectionPrompt
@@ -217,6 +218,7 @@ class HomeActivity : AppCompatActivity() {
         renderLanguage(LanguageSwitch.blocked(snapshot.sessionActive, snapshot.teleInRoom) != null)
         askConnection(online = snapshot.wifi.connected && snapshot.wifi.validated)
         ConnectionNotice.check(this, runtime())
+        BatteryNotice.check(this, runtime())
     }
 
     /** Sin internet, el cartel: el Internet del maletín, otra red o «Ahora no». No arriba del PIN ni del idioma. */

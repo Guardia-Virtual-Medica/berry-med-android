@@ -23,6 +23,8 @@ import com.guardiavirtual.berrymed.service.TestingSession.Measure
 import com.guardiavirtual.berrymed.service.TestingSession.Verdict
 import com.guardiavirtual.berrymed.service.MonitorService
 import com.guardiavirtual.berrymed.service.TestingSnapshot
+import com.guardiavirtual.berrymed.ui.status.StatusPanelUi
+import com.guardiavirtual.berrymed.service.BatteryPresence
 import com.guardiavirtual.berrymed.tele.Instrument
 import com.guardiavirtual.berrymed.tele.RoomState
 import com.guardiavirtual.berrymed.tele.TeleView
@@ -79,6 +81,8 @@ class TestingActivity : AppCompatActivity() {
         binding.tempCard.setup(R.string.testing_card_temp, R.color.temp, R.string.testing_card_temp_check)
         binding.nibpCard.setup(R.string.testing_card_nibp, R.color.pa, R.string.testing_card_nibp_measure, R.string.testing_card_nibp_stop)
         binding.thermoCard.setup(R.string.testing_card_thermo, R.color.temp, null)
+        binding.batteryCard.setup(R.string.testing_card_battery, R.color.text2, R.string.testing_battery_poll)
+        binding.batteryCard.cardButton.setOnClickListener { runtime().pollBatteryNow() }
 
         // Volver corta la prueba en onStop, igual que el gesto de atrás.
         binding.backButton.setOnClickListener { finish() }
@@ -294,6 +298,8 @@ class TestingActivity : AppCompatActivity() {
             binding.thermoCard.cardResult.text = ""
         }
 
+        renderBattery()
+
         dot(binding.ykushDot, s.ykushPlugged)
         binding.ykushStatus.setText(if (s.ykushPlugged) R.string.testing_ykush_connected else R.string.testing_ykush_disconnected)
         s.ykushPorts.forEachIndexed { index, port ->
@@ -389,6 +395,31 @@ class TestingActivity : AppCompatActivity() {
         ).joinToString("\n")
     }
 
+    /** El monitor de la batería: el porcentaje, el puerto con su `whois`, el estado como en el panel lateral y la última línea. */
+    private fun renderBattery() {
+        val view = runtime().batteryView()
+        val link = runtime().batteryLinkInfo()
+        val row = StatusPanelUi.battery(view)
+        val state = StatusPanelUi.batteryText(view)
+        val detail = if (!link.connected) {
+            getString(R.string.testing_battery_none)
+        } else {
+            getString(
+                R.string.testing_battery_detail,
+                link.port ?: "?",
+                link.whois ?: "?",
+                state.resolve(this),
+                link.lastLine.take(BATTERY_LINE_CHARS).ifBlank { "—" },
+            )
+        }
+        binding.batteryCard.show(
+            row.percent?.resolve(this) ?: getString(R.string.status_battery_unknown),
+            detail,
+            view.presence == BatteryPresence.OK,
+        )
+        binding.batteryCard.cardButton.isEnabled = link.connected
+    }
+
     private fun clock(millis: Long): String =
         java.text.SimpleDateFormat("HH:mm", numbers).format(java.util.Date(millis))
 
@@ -430,6 +461,9 @@ class TestingActivity : AppCompatActivity() {
         /** Igual que el monitor de Windows: un equipo transmite si mandó algo en los últimos 3 s. */
         private const val LIVE_SECONDS = 3.0
         private const val PREVIEW_CHARS = 400
+
+        /** De la última línea del monitor, lo que entra en la tarjeta: una respuesta completa ronda los 6 KB. */
+        private const val BATTERY_LINE_CHARS = 160
         private const val CONSOLE_LINES = 60
     }
 }

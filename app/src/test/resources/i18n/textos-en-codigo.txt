@@ -21,6 +21,9 @@ otoscope/OtoscopeReconnect.kt	se reconectó
 otoscope/UvcHandle.kt	cadencia a elección de la cámara
 otoscope/UvcOtoscope.kt	por UVC
 otoscope/UvcOtoscopeFrames.kt	por UVC
+protocol/BatteryProtocol.kt	Current
+protocol/BatteryProtocol.kt	Temperature
+protocol/BatteryProtocol.kt	Voltage
 protocol/Pm6750Protocol.kt	rango {}-{} para modo {}; se ignora.
 service/FileLog.kt	yyyy-MM-dd HH:mm:ss.SSS
 service/TotemRuntime.kt	Pusher

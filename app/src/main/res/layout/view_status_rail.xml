@@ -2,7 +2,7 @@
 <!--
     El panel lateral cerrado: un riel de 64 dp. Toda la columna se toca y
     abre el panel. Arriba el botón y la casita (a Inicio), después Wi-Fi,
-    Modo y Dispositivos, y Sonido pegado abajo.
+    Batería, Modo y Dispositivos, y Sonido pegado abajo.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -56,6 +56,54 @@
         <View
             android:id="@+id/railWifiDot"
             style="@style/Status.RailDot" />
+    </FrameLayout>
+
+    <!-- La batería del maletín: el ícono y el porcentaje debajo (con el rayito si carga), como el conteo de Dispositivos. -->
+    <FrameLayout
+        android:id="@+id/railBattery"
+        style="@style/Status.RailItem">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <com.guardiavirtual.berrymed.ui.status.BatteryIconView
+                android:id="@+id/railBatteryIcon"
+                android:layout_width="26dp"
+                android:layout_height="14dp"
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                tools:ignore="UseCompoundDrawables">
+
+                <TextView
+                    android:id="@+id/railBatteryPercent"
+                    style="@style/Panel.Text"
+                    android:fontFamily="@font/barlow_semi_condensed_semibold"
+                    android:fontFeatureSettings="tnum"
+                    android:textColor="@color/text2"
+                    android:textSize="13sp"
+                    tools:text="56%" />
+
+                <ImageView
+                    android:id="@+id/railBatteryBolt"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_bolt"
+                    android:visibility="gone"
+                    app:tint="@color/text2" />
+            </LinearLayout>
+        </LinearLayout>
     </FrameLayout>
 
     <FrameLayout

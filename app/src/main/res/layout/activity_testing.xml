@@ -183,6 +183,15 @@
                 android:layout_height="wrap_content"
                 android:layout_columnWeight="1"
                 android:layout_margin="6dp" />
+
+            <!-- El monitor de la batería del maletín (plan 20): el puerto, su whois, el estado y la última línea. -->
+            <include
+                android:id="@+id/batteryCard"
+                layout="@layout/item_test_card"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_columnWeight="1"
+                android:layout_margin="6dp" />
         </GridLayout>
 
         <!-- El hub YKUSH3: un equipo por puerto, se encienden y apagan a mano. -->

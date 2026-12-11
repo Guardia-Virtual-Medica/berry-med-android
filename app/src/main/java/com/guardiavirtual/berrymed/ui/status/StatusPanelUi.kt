@@ -12,6 +12,10 @@ import com.guardiavirtual.berrymed.net.Quality
 import com.guardiavirtual.berrymed.net.WifiState
 import com.guardiavirtual.berrymed.otoscope.OtoscopePower
 import com.guardiavirtual.berrymed.service.AppPermission
+import com.guardiavirtual.berrymed.service.BatteryCharge
+import com.guardiavirtual.berrymed.service.BatteryLevel
+import com.guardiavirtual.berrymed.service.BatteryPresence
+import com.guardiavirtual.berrymed.service.BatteryView
 import com.guardiavirtual.berrymed.service.StatusSnapshot
 import com.guardiavirtual.berrymed.usb.UsbRole
 import com.guardiavirtual.berrymed.ui.panel.PanelUi
@@ -65,6 +69,23 @@ data class WifiRow(
     val action: StatusAction = StatusAction.OPEN_WIFI,
 )
 
+/** El color de la batería: el de siempre, naranja (≤ 25 %), rojo (≤ 10 %) o apagado sin datos. */
+enum class BatteryTint { NORMAL, LOW, CRITICAL, NONE }
+
+/**
+ * La batería del maletín (plan 20) en el panel lateral, debajo del Wi-Fi, y
+ * en el riel: sólo el ícono, el porcentaje («56%», o «—» sin datos: null) y
+ * el rayito mientras carga ([bolt]), sin texto. [action] es el permiso USB,
+ * si el monitor puede estar enchufado sin él.
+ */
+data class BatteryRow(
+    val tint: BatteryTint,
+    val percent: Txt?,
+    val soc: Int?,
+    val bolt: Boolean,
+    val action: StatusAction? = null,
+)
+
 /** Por dónde va la llamada, como se muestra: el auricular del jack o la tablet. */
 enum class CallRoute { HEADSET, SPEAKER }
 
@@ -92,6 +113,9 @@ data class StatusPanelState(
     val jackPresent: Boolean,
     val callRoute: CallRoute,
     val callHelp: Txt,
+    val battery: BatteryRow,
+    /** La batería en palabras: sólo para el lector de pantalla. */
+    val batteryText: Txt,
 )
 
 /**
@@ -126,7 +150,65 @@ object StatusPanelUi {
             jackPresent = s.jackPresent,
             callRoute = route,
             callHelp = callHelp(route, s.jackPresent, speakerChosen = s.callAudioChoice == CALL_AUDIO_SPEAKER),
+            battery = battery(s.battery, s.batteryPermissionMissing),
+            batteryText = batteryText(s.battery, s.batteryPermissionMissing),
         )
+    }
+
+    /**
+     * La batería: con datos que valen, el porcentaje en el color de su nivel
+     * y el rayito cargando (o llena con el cargador). Sin pack, sin monitor,
+     * con datos viejos o sin poder leerla, el ícono apagado y «—»: no se
+     * muestra como actual un porcentaje que puede no serlo.
+     */
+    fun battery(b: BatteryView, permissionMissing: Boolean = false): BatteryRow {
+        if (b.presence != BatteryPresence.OK) {
+            val action = StatusAction.USB_PERMISSION.takeIf { b.presence == BatteryPresence.NO_LINK && permissionMissing }
+            return BatteryRow(BatteryTint.NONE, percent = null, soc = null, bolt = false, action = action)
+        }
+        val bolt = b.charge == BatteryCharge.CHARGING || b.charge == BatteryCharge.FULL
+        val tint = when (b.level) {
+            BatteryLevel.NORMAL -> BatteryTint.NORMAL
+            BatteryLevel.LOW -> BatteryTint.LOW
+            BatteryLevel.CRITICAL -> BatteryTint.CRITICAL
+        }
+        return BatteryRow(tint, b.soc?.let { txt(R.string.status_battery_percent, it) }, b.soc, bolt)
+    }
+
+    /**
+     * El estado en palabras, para Testing y para quien usa lector de
+     * pantalla: el panel no lo muestra.
+     */
+    fun batteryText(b: BatteryView, permissionMissing: Boolean = false): Txt = when (b.presence) {
+        BatteryPresence.NO_LINK ->
+            if (permissionMissing) NO_PERMISSION else txt(R.string.status_battery_no_monitor)
+        BatteryPresence.ABSENT ->
+            txt(if (b.plugged) R.string.status_battery_absent_plugged else R.string.status_battery_absent)
+        BatteryPresence.BUS_FAULT -> txt(R.string.status_battery_fault)
+        BatteryPresence.STALE -> txt(R.string.status_battery_stale)
+        BatteryPresence.OK -> when (b.charge) {
+            BatteryCharge.CHARGING ->
+                b.minutesToFull?.takeIf { it > 0 }?.let { txt(R.string.status_battery_charging_until, duration(it)) }
+                    ?: txt(R.string.status_battery_charging)
+            BatteryCharge.FULL -> txt(R.string.status_battery_full)
+            BatteryCharge.PLUGGED_NOT_CHARGING -> txt(R.string.status_battery_plugged)
+            BatteryCharge.DISCHARGING -> when {
+                b.sleep -> txt(R.string.status_battery_empty)
+                else -> b.minutesToEmpty?.takeIf { it > 0 }?.let { txt(R.string.status_battery_left, duration(it)) }
+                    ?: txt(R.string.status_battery_in_use)
+            }
+        }
+    }
+
+    /** «45 min», «2 h» o «2 h 5 min». */
+    fun duration(minutes: Int): Txt {
+        val h = minutes / 60
+        val m = minutes % 60
+        return when {
+            h == 0 -> txt(R.string.duration_minutes, m)
+            m == 0 -> txt(R.string.duration_hours, h)
+            else -> txt(R.string.duration_hours_minutes, h, m)
+        }
     }
 
     /**

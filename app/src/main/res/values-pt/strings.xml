@@ -347,6 +347,10 @@
     <string name="testing_thermo_detail">%1$s · há %2$d s\núltima linha: %3$s</string>
     <string name="testing_thermo_detail_never">%1$s · sem medições\núltima linha: %2$s</string>
     <string name="testing_thermo_trigger">Aperte o gatilho para medir</string>
+    <string name="testing_card_battery">Monitor de bateria</string>
+    <string name="testing_battery_poll">Pedir estado</string>
+    <string name="testing_battery_none">Sem monitor: nenhum equipamento respondeu 9342010100 ao whois</string>
+    <string name="testing_battery_detail">%1$s · whois %2$s\n%3$s\núltima linha: %4$s</string>
     <string name="testing_ykush_connected">Conectado · 04D8:F11B</string>
     <string name="testing_ykush_disconnected">Não conectado</string>
     <string name="testing_ykush_reading">Lendo…</string>
@@ -392,6 +396,32 @@
     <string name="status_wifi_no_internet">Sem internet</string>
     <string name="status_signal_weak">Sinal fraco</string>
     <string name="status_signal_good">Sinal bom</string>
+    <string name="status_battery">Bateria</string>
+    <string name="status_battery_percent">%1$d%%</string>
+    <string name="status_battery_charging">Carregando</string>
+    <string name="status_battery_charging_until">Carregando · cheia em %1$s</string>
+    <string name="status_battery_full">Carga completa</string>
+    <string name="status_battery_plugged">Conectada, sem carregar</string>
+    <string name="status_battery_left">Restam %1$s</string>
+    <string name="status_battery_in_use">Em uso</string>
+    <string name="status_battery_empty">Esgotada: conecte o carregador</string>
+    <string name="status_battery_absent">Sem bateria colocada</string>
+    <string name="status_battery_absent_plugged">Sem bateria, com carregador</string>
+    <string name="status_battery_fault">Não é possível ler</string>
+    <string name="status_battery_stale">Sem dados recentes</string>
+    <string name="status_battery_no_monitor">Sem monitor de bateria</string>
+    <string name="duration_minutes" tools:ignore="PluralsCandidate">%1$d min</string>
+    <string name="duration_hours" tools:ignore="PluralsCandidate">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="battery_alert_low_title">Bateria fraca</string>
+    <string name="battery_alert_low_body">A maleta tem %1$d%% de bateria. Conecte o carregador quando puder, para os equipamentos não desligarem no meio de um atendimento.</string>
+    <string name="battery_alert_critical_title">Bateria quase esgotada</string>
+    <string name="battery_alert_critical_body">A maleta tem %1$d%% de bateria. Conecte o carregador agora: se esgotar, os equipamentos de medição desligam.</string>
+    <string name="battery_alert_empty_title">Bateria esgotada</string>
+    <string name="battery_alert_empty_body">A bateria da maleta se esgotou. Conecte o carregador agora: os equipamentos de medição podem desligar a qualquer momento.</string>
+    <string name="battery_alert_time">Tempo estimado: %1$s</string>
+    <string name="battery_alert_ok">Entendi</string>
     <string name="status_device_pressure">Pressão</string>
     <string name="status_device_temperature">Temperatura</string>
     <string name="status_device_otoscope">Otoscópio</string>

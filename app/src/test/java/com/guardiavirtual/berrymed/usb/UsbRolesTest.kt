@@ -214,4 +214,28 @@ class UsbRolesTest {
         assertFalse(devices.stethoAdapter)
         assertFalse(PanelDevices.of(emptyList()).ykush)
     }
+
+    @Test
+    fun anEsp32IsKeptForTheBatteryUntilWhoisSaysItIsNot() {
+        // Todavía sin probar: puede ser el monitor, nadie más lo toma.
+        assertTrue(UsbHub.reservedForBattery(candidate = true, confirmed = false, provenNot = false))
+        assertTrue(UsbHub.reservedForBattery(candidate = true, confirmed = true, provenNot = false))
+        // Respondió otro número (el termómetro también es un ESP32-C3): queda libre. Sin responder, sigue reservado.
+        assertFalse(UsbHub.reservedForBattery(candidate = true, confirmed = false, provenNot = true))
+        // Otro chip serie nunca es el monitor.
+        assertFalse(UsbHub.reservedForBattery(candidate = false, confirmed = false, provenNot = false))
+    }
+
+    @Test
+    fun theThermometerNeverTakesAPortKeptForTheBattery() {
+        val espressif = KnownDevices.BATTERY_MONITOR_VENDOR
+        assertFalse(UsbHub.thermometerMayTake(espressif, provenNotBerry = true, berryUp = true, reservedForBattery = true))
+        assertTrue(UsbHub.thermometerMayTake(espressif, provenNotBerry = true, berryUp = true, reservedForBattery = false))
+        // Respondió whois como otro equipo (un oxímetro): tampoco es el termómetro.
+        assertFalse(
+            UsbHub.thermometerMayTake(espressif, provenNotBerry = true, berryUp = true, reservedForBattery = false, otherDevice = true),
+        )
+        assertTrue(KnownDevices.isBatteryMonitorCandidate(0x303A, 0x1001))
+        assertFalse(KnownDevices.isBatteryMonitorCandidate(0x303A, 0x0002))
+    }
 }
