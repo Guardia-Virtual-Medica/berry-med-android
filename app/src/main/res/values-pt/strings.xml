@@ -462,6 +462,8 @@
     <string name="battery_label_avg_current">Corrente média</string>
     <string name="battery_label_cells">Células (mV)</string>
     <string name="battery_value_cells">%1$s · desequilíbrio %2$d mV</string>
+    <string name="battery_label_charging_voltage">Tensão de carga pedida</string>
+    <string name="battery_label_charging_current">Corrente de carga pedida</string>
     <string name="battery_label_source">Leitura</string>
     <string name="status_device_pressure">Pressão</string>
     <string name="status_device_temperature">Temperatura</string>

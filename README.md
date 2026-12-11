@@ -341,7 +341,7 @@ En Configuración, el botón **Uso de batería** (plan 20) abre la carga del mal
 - **Gráfico** de 24 h o 7 días: la carga de 0 a 100 %, las líneas de 25 % y 10 %, los tramos enchufada en verde y, sin línea, los huecos (la tablet apagada o sin monitor). Al tocarlo muestra la hora y el porcentaje.
 - **Estado de la batería**: salud (cuánto guarda hoy respecto de nueva), ciclos, temperatura, modelo, fabricante y fecha de fabricación.
 - **Eventos**: los últimos 20 (cargador, carga completa, bajó a 25 % o a 10 %, se sacó o se puso la batería, agotada).
-- **Avanzado**, plegado: tensión, corrientes, celdas y su desbalance.
+- **Avanzado**, plegado: tensión, corrientes, celdas y su desbalance, la tensión y la corriente de carga que pide la batería y los contadores del bus del monitor.
 
 El historial queda **sólo en la tablet**, una muestra por minuto y una más con cada aviso del monitor, 7 días (`filesDir/battery/`, un archivo por día). Mientras la pantalla está abierta, el monitor se consulta cada 5 s.
 

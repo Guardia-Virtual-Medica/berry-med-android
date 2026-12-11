@@ -69,6 +69,20 @@ class BatteryProtocolTest {
         assertEquals(true, r.busOk)
         assertFalse(r.busStuck)
         assertEquals("active", r.source)
+        // Sin el registro ChargingCurrent, vale lo que la batería difundió al cargador.
+        assertEquals(3000, r.chargingCurrentMa)
+        assertNull(r.chargingVoltageMv)
+        assertEquals(mapOf("sniff_ok" to 21L, "sniff_err" to 1L), r.stats)
+    }
+
+    @Test
+    fun theChargingRegisterWinsOverTheBroadcast() {
+        val read = present.replace(
+            """"CycleCount":""",
+            """"ChargingCurrent":{"cmd":"0x14","value":2500,"unit":"mA"},"ChargingVoltage":{"cmd":"0x15","value":16800,"unit":"mV"},"CycleCount":""",
+        )
+        assertEquals(2500, status(read).chargingCurrentMa)
+        assertEquals(16800, status(read).chargingVoltageMv)
     }
 
     @Test
@@ -80,6 +94,8 @@ class BatteryProtocolTest {
         assertNull(r.busOk)
         assertNull(r.lowBattery)
         assertEquals(emptyList<Int>(), r.cellsMv)
+        assertNull(r.chargingCurrentMa)
+        assertEquals(emptyMap(), r.stats)
     }
 
     @Test

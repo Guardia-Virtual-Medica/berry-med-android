@@ -541,6 +541,9 @@
     <string name="battery_label_cells">Celdas (mV)</string>
     <string name="battery_value_cells">%1$s · desbalance %2$d mV</string>
     <!-- De dónde sale la lectura: «active» (la pide el monitor) o «sniff» (escucha el bus). No se traduce el valor. -->
+    <!-- Lo que la batería le pide al cargador (ChargingVoltage y ChargingCurrent). -->
+    <string name="battery_label_charging_voltage">Tensión de carga pedida</string>
+    <string name="battery_label_charging_current">Corriente de carga pedida</string>
     <string name="battery_label_source">Lectura</string>
     <!-- Los nombres de las filas de Dispositivos (SpO2 y ECG no se traducen: están en donottranslate.xml). -->
     <string name="status_device_pressure">Presión</string>

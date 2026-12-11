@@ -462,6 +462,8 @@
     <string name="battery_label_avg_current">Average current</string>
     <string name="battery_label_cells">Cells (mV)</string>
     <string name="battery_value_cells">%1$s · imbalance %2$d mV</string>
+    <string name="battery_label_charging_voltage">Requested charge voltage</string>
+    <string name="battery_label_charging_current">Requested charge current</string>
     <string name="battery_label_source">Reading</string>
     <string name="status_device_pressure">BP</string>
     <string name="status_device_temperature">Temperature</string>

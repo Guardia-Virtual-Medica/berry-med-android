@@ -23,7 +23,7 @@ import com.guardiavirtual.berrymed.service.LevelTracker
  * El gráfico de Uso de batería (plan 20): la carga de 0 a 100 % en el tiempo,
  * dibujada a mano con `Canvas` como el ECG. Una sola serie, en `primary`; las
  * líneas de 25 % (`warn`) y 10 % (`alarm`) punteadas y con su número; los
- * tramos con el cargador enchufado, con fondo verde tenue. Los huecos (la
+ * tramos con el cargador enchufado, con fondo verde tenue y un rayito arriba. Los huecos (la
  * tablet apagada o sin monitor) quedan sin línea. Tocar o arrastrar muestra
  * la hora y el porcentaje del punto más cercano.
  *
@@ -83,6 +83,7 @@ class BatteryChartView @JvmOverloads constructor(
         textSize = 14f * resources.displayMetrics.scaledDensity
         typeface = font
     }
+    private val bolt = ContextCompat.getDrawable(context, R.drawable.ic_bolt)?.mutate()?.apply { setTint(color(R.color.ok)) }
     private val path = Path()
     private val plot = RectF()
     private val tip = RectF()
@@ -124,7 +125,8 @@ class BatteryChartView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val left = 40f * density
         val right = 12f * density
-        val top = 12f * density
+        // Arriba queda una franja para el rayito de los tramos enchufada.
+        val top = 20f * density
         val bottom = 26f * density
         plot.set(left, top, width - right, height - bottom)
         if (plot.width() <= 0f || plot.height() <= 0f) return
@@ -133,6 +135,7 @@ class BatteryChartView @JvmOverloads constructor(
             val a = x(span.fromMs.coerceAtLeast(fromMs))
             val b = x(span.toMs.coerceAtMost(toMs))
             if (b > a) canvas.drawRect(a, plot.top, b, plot.bottom, charge)
+            drawBolt(canvas, a, b)
         }
         // Las líneas de fondo, discretas: 0, 50 y 100 %.
         for (level in listOf(0, 50, 100)) {
@@ -167,6 +170,17 @@ class BatteryChartView @JvmOverloads constructor(
             }
         }
         selected?.let { drawSelection(canvas, it) }
+    }
+
+    /** El rayito arriba de un tramo enchufada, si el tramo es más ancho que el rayito. */
+    private fun drawBolt(canvas: Canvas, a: Float, b: Float) {
+        val d = bolt ?: return
+        val size = 14f * density
+        if (b - a < size) return
+        val cx = (a + b) / 2f
+        val bottom = plot.top - 2f * density
+        d.setBounds((cx - size / 2f).toInt(), (bottom - size).toInt(), (cx + size / 2f).toInt(), bottom.toInt())
+        d.draw(canvas)
     }
 
     private fun drawTimeMarks(canvas: Canvas) {

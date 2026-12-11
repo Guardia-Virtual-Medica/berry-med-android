@@ -252,8 +252,12 @@ class BatteryActivity : AppCompatActivity() {
             } else {
                 getString(R.string.battery_value_cells, cells.joinToString(" · "), cells.max() - cells.min())
             },
+            R.string.battery_label_charging_voltage to (r?.chargingVoltageMv?.let { getString(R.string.battery_value_mv, it) } ?: DASH),
+            R.string.battery_label_charging_current to (r?.chargingCurrentMa?.let { getString(R.string.battery_value_ma, it) } ?: DASH),
             R.string.battery_label_source to (r?.source ?: DASH),
-        ).map { (label, value) -> Pair(getString(label), value) }
+        ).map { (label, value) -> Pair(getString(label), value) } +
+            // Los contadores del bus van con su nombre del firmware: son para el electrónico.
+            r?.stats.orEmpty().map { (name, count) -> Pair(name, count.toString()) }
         if (rows == advancedShown) return
         advancedShown = rows
         fill(binding.advancedRows, rows)
