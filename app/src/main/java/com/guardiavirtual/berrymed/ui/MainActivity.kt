@@ -142,6 +142,7 @@ class MainActivity : AppCompatActivity() {
         binding.usbButton.setOnClickListener { showConfig(true) }
         binding.testingButton.setOnClickListener { startActivity(Intent(this, TestingActivity::class.java)) }
         binding.networkButton.setOnClickListener { startActivity(Intent(this, NetworkActivity::class.java)) }
+        binding.batteryButton.setOnClickListener { startActivity(Intent(this, BatteryActivity::class.java)) }
         binding.checkPermissions.action.setOnClickListener { askMediaPermissions() }
         binding.checkHome.action.setOnClickListener { openHomeSettings() }
         // El mismo pedido que "Evitar que se duerma" del menú de la ruedita.

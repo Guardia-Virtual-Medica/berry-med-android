@@ -374,6 +374,12 @@
                         android:text="@string/net_button"
                         app:icon="@drawable/ic_wifi"
                         app:iconGravity="textStart" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/batteryButton"
+                        style="@style/MainButton"
+                        android:layout_marginStart="10dp"
+                        android:text="@string/battery_button" />
                 </LinearLayout>
 
                 <TextView

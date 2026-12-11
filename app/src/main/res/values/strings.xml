@@ -492,6 +492,56 @@
     <!-- Debajo del texto del aviso: %1$s es cuánto queda al ritmo de ahora, por ejemplo «40 min». -->
     <string name="battery_alert_time">Tiempo estimado: %1$s</string>
     <string name="battery_alert_ok">Entendido</string>
+
+    <!-- Configuración → Uso de batería (plan 20). El historial queda sólo en la tablet, 7 días. -->
+    <string name="battery_button">Uso de batería</string>
+    <string name="battery_title">Uso de batería</string>
+    <string name="battery_subtitle">La carga del maletín en el tiempo y el estado de su batería. El historial queda sólo en esta tablet, 7 días.</string>
+    <string name="battery_summary_title">Resumen</string>
+    <!-- %1$s es cuándo: «hoy 08:40», «ayer 21:15» o «lun 8 21:15». -->
+    <string name="battery_last_full">Última carga completa: %1$s</string>
+    <string name="battery_last_full_never">Sin cargas completas en los últimos 7 días</string>
+    <!-- %1$s es una duración, por ejemplo «4 h 20 min». -->
+    <string name="battery_since_charge">Desde que se desenchufó: %1$s de uso</string>
+    <!-- Tres duraciones: con batería, con el cargador enchufado y sin datos (tablet apagada o sin monitor). -->
+    <string name="battery_last_day">Últimas 24 h: %1$s con batería, %2$s enchufada y %3$s sin datos</string>
+    <string name="battery_today_at">hoy %1$s</string>
+    <string name="battery_yesterday_at">ayer %1$s</string>
+    <!-- %1$s es el día («lun 8»); %2$s, la hora. -->
+    <string name="battery_day_at">%1$s %2$s</string>
+    <string name="battery_chart_title">Carga</string>
+    <!-- La leyenda del fondo verde del gráfico: el cargador enchufado. -->
+    <string name="battery_chart_plugged">Enchufada</string>
+    <string name="battery_chart_empty">Todavía no hay historial: se arma con el monitor de batería conectado</string>
+    <string name="battery_range_day">24 h</string>
+    <string name="battery_range_week">7 días</string>
+    <string name="battery_health_title">Estado de la batería</string>
+    <!-- Cuánto guarda hoy respecto de nueva. -->
+    <string name="battery_label_health">Salud</string>
+    <string name="battery_label_cycles">Ciclos de carga</string>
+    <string name="battery_label_temperature">Temperatura</string>
+    <string name="battery_label_model">Modelo</string>
+    <string name="battery_label_maker">Fabricante</string>
+    <string name="battery_label_made">Fecha de fabricación</string>
+    <string name="battery_events_title">Eventos</string>
+    <string name="battery_events_empty">Sin eventos en los últimos 7 días</string>
+    <string name="battery_event_charger_on">Se enchufó el cargador</string>
+    <string name="battery_event_charger_off">Se desenchufó el cargador</string>
+    <string name="battery_event_full">Carga completa</string>
+    <string name="battery_event_battery_out">Se sacó la batería</string>
+    <string name="battery_event_battery_in">Se puso la batería</string>
+    <string name="battery_event_below_low">Bajó a 25 %</string>
+    <string name="battery_event_below_critical">Bajó a 10 %</string>
+    <string name="battery_event_empty">Batería agotada</string>
+    <string name="battery_advanced">Avanzado</string>
+    <string name="battery_label_voltage">Tensión</string>
+    <string name="battery_label_current">Corriente</string>
+    <string name="battery_label_avg_current">Corriente promedio</string>
+    <!-- %1$s son las tensiones de las celdas en mV; %2$d, la diferencia entre la más alta y la más baja. -->
+    <string name="battery_label_cells">Celdas (mV)</string>
+    <string name="battery_value_cells">%1$s · desbalance %2$d mV</string>
+    <!-- De dónde sale la lectura: «active» (la pide el monitor) o «sniff» (escucha el bus). No se traduce el valor. -->
+    <string name="battery_label_source">Lectura</string>
     <!-- Los nombres de las filas de Dispositivos (SpO2 y ECG no se traducen: están en donottranslate.xml). -->
     <string name="status_device_pressure">Presión</string>
     <string name="status_device_temperature">Temperatura</string>

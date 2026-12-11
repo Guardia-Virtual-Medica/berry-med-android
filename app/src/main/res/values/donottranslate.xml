@@ -50,4 +50,9 @@
     <string name="language_name_pt" translatable="false">Português</string>
     <!-- La batería sin datos (plan 20): en lugar del porcentaje. -->
     <string name="status_battery_unknown" translatable="false">—</string>
+    <!-- Uso de batería (plan 20): las unidades no se traducen. -->
+    <string name="battery_value_celsius" translatable="false">%1$.1f °C</string>
+    <string name="battery_value_mv" translatable="false">%1$d mV</string>
+    <string name="battery_value_ma" translatable="false">%1$d mA</string>
+    <string name="battery_chart_point" translatable="false">%1$s · %2$s</string>
 </resources>

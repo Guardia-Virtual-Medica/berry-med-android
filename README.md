@@ -332,6 +332,19 @@ Se abre con **USB-config**, como una capa sobre la pantalla principal; la flecha
 
 Todo queda guardado en la tablet. La pantalla también muestra los signos vitales, si la plaqueta está funcional, el último dato, la conexión con Pusher, el termómetro, el hub YKUSH3 y el resultado del último envío.
 
+## Uso de batería
+
+En Configuración, el botón **Uso de batería** (plan 20) abre la carga del maletín en el tiempo:
+
+- **Ahora**: el porcentaje, el rayito si carga y, en palabras, cuánto queda o cuánto falta para llenarse.
+- **Resumen**: la última carga completa, el uso desde que se desenchufó y, en las últimas 24 h, cuánto estuvo con batería, enchufada y sin datos.
+- **Gráfico** de 24 h o 7 días: la carga de 0 a 100 %, las líneas de 25 % y 10 %, los tramos enchufada en verde y, sin línea, los huecos (la tablet apagada o sin monitor). Al tocarlo muestra la hora y el porcentaje.
+- **Estado de la batería**: salud (cuánto guarda hoy respecto de nueva), ciclos, temperatura, modelo, fabricante y fecha de fabricación.
+- **Eventos**: los últimos 20 (cargador, carga completa, bajó a 25 % o a 10 %, se sacó o se puso la batería, agotada).
+- **Avanzado**, plegado: tensión, corrientes, celdas y su desbalance.
+
+El historial queda **sólo en la tablet**, una muestra por minuto y una más con cada aviso del monitor, 7 días (`filesDir/battery/`, un archivo por día). Mientras la pantalla está abierta, el monitor se consulta cada 5 s.
+
 ## Instalar y dejarla sola
 
 Para preparar una tablet nueva, seguí [Configuración paso a paso](#configuración-paso-a-paso). Esta sección explica el motivo de cada requisito.
@@ -407,6 +420,7 @@ Para atención **presencial, sin teleconsulta**: el médico o el enfermero que e
 Una columna fija a la derecha, en [Inicio](#inicio), en el [kiosco](#kiosco) y en el [Panel Local](#panel-local), con cuatro cosas siempre a la vista. Al abrir la app aparece **cerrado**, en un **riel** de 64 dp con los mismos estados en íconos; tocar el riel lo abre (296 dp) y el botón de arriba lo vuelve a cerrar. Abierto o cerrado se mantiene al pasar del kiosco al panel y vuelve al riel al reiniciar la app. Tiene fondo azul oscuro con un borde celeste, para distinguirlo del resto. Debajo del botón de arriba va la **casita**, que lleva a [Inicio](#inicio) (en el panel abierto, al lado del botón de cerrar). No se abre solo cuando algo pasa a rojo: movería la página en medio de una llamada.
 
 - **Wi-Fi**: el nombre de la red, si la señal es buena o débil (cuatro barras: 4 desde −60 dBm, 3 hasta −70, 2 hasta −80 y 1 por debajo; débil es una barra), "Sin internet" si Android no comprobó que la red llega a internet y "Sin Wi-Fi" si no hay. La cabecera se toca siempre, con red o sin red (el chevron se ve siempre, con red al lado de las barras), y abre el panel de Wi-Fi de Android encima de Berry Med, con la lista de redes y la clave; en el riel, el ícono del Wi-Fi hace lo mismo. El nombre necesita el **permiso de ubicación**, que se pide al abrir junto con los demás: sin él, Android lo esconde, el panel dice "Wi-Fi conectado" y "Falta permiso", y tocar la cabecera pide la ubicación (o abre los ajustes de la app si Android ya no deja pedirla). Lo lee de la red por defecto con su propio `NetworkCallback` (`WifiWatch`).
+- **Batería**: la carga del maletín, solo el porcentaje («56%»), en naranja con 25 % o menos y en rojo con 10 % o menos, con un rayito mientras carga. Sin datos, «—». Con 25 % y con 10 % sale un aviso (ver [plan 20](docs/planes/plan-20-bateria.md)).
 - **Modo**: **Remoto** (el kiosco de ONDOCTOR365, teleconsulta) o **Local** (el Panel Local, presencial; "esperando la consulta" mientras espera que termine una consulta enviando), con el botón para pasar al otro:
   - **Remoto → Local**: pregunta "¿Pasar al Panel Local?" y con **Cambiar** abre el Panel Local, sin PIN. Con una consulta enviando o la teleconsulta en una sala, el botón queda bloqueado (punteado, con candado) y dice "Hay una consulta en curso. Terminala para cambiar.".
   - **Local → Remoto**: con el panel desbloqueado pregunta "¿Volver a ONDOCTOR365?" y con **Volver** hace lo mismo que **Finalizar** (se detiene el ECG, se apagan el otoscopio y la cámara, se descartan capturas y grabaciones) y abre el kiosco. Desde la pantalla de espera vuelve sin preguntar: todavía no empezó nada.
