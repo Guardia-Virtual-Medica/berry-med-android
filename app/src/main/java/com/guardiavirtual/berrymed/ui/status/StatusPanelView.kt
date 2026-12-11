@@ -62,6 +62,7 @@ class StatusPanelView @JvmOverloads constructor(
         // Con red o sin red: abre el panel de Wi-Fi, o pide la ubicación si es lo que falta.
         panel.wifiArea.setOnClickListener { state?.wifi?.let { onAction(it.action) } }
         rail.railWifi.setOnClickListener { state?.wifi?.let { onAction(it.action) } }
+        panel.batteryArea.setOnClickListener { state?.battery?.action?.let(onAction) }
         rows.forEachIndexed { index, row ->
             row.root.setOnClickListener { state?.devices?.getOrNull(index)?.action?.let(onAction) }
         }
@@ -118,6 +119,7 @@ class StatusPanelView @JvmOverloads constructor(
     fun render(s: StatusPanelState) {
         state = s
         renderWifi(s.wifi)
+        renderBattery(s.battery, s.batteryText.resolve(context))
         renderMode(s)
         renderDevices(s)
         renderAudio(s)
@@ -159,6 +161,46 @@ class StatusPanelView @JvmOverloads constructor(
         rail.railWifi.background = if (w.offline) drawable(R.drawable.status_icon_box_alarm) else null
         tint(rail.railWifiIcon, if (w.offline) R.color.alarmText else R.color.text2)
         dot(rail.railWifiDot, w.tone)
+    }
+
+    /**
+     * La batería: el ícono, el porcentaje y el rayito mientras carga, en el
+     * color de su nivel (el de siempre, naranja, o rojo con el fondo de
+     * alarma); apagados y «—» sin datos. El estado en palabras va sólo para
+     * el lector de pantalla.
+     */
+    private fun renderBattery(b: BatteryRow, text: String) {
+        val critical = b.tint == BatteryTint.CRITICAL
+        val tint = when (b.tint) {
+            BatteryTint.NORMAL -> R.color.text2
+            BatteryTint.LOW -> R.color.warn
+            BatteryTint.CRITICAL -> R.color.alarmText
+            BatteryTint.NONE -> R.color.faint
+        }
+        val outline = color(tint)
+        val percent = b.percent?.resolve(context) ?: context.getString(R.string.status_battery_unknown)
+        val boltShown = if (b.bolt) View.VISIBLE else View.GONE
+        val description = context.getString(R.string.status_device_action, context.getString(R.string.status_battery), "$percent, $text")
+
+        panel.batteryIcon.setColors(outline, outline)
+        panel.batteryIcon.setLevel(b.soc)
+        panel.batteryBox.setBackgroundResource(if (critical) R.drawable.status_icon_box_alarm else R.drawable.panel_icon_box)
+        panel.batteryPercent.text = percent
+        panel.batteryPercent.setTextColor(outline)
+        panel.batteryBolt.visibility = boltShown
+        tint(panel.batteryBolt, tint)
+        panel.batteryArea.background = if (critical) drawable(R.drawable.status_row_bad) else null
+        panel.batteryArea.isClickable = b.action != null
+        panel.batteryArea.contentDescription = description
+
+        rail.railBatteryIcon.setColors(outline, outline)
+        rail.railBatteryIcon.setLevel(b.soc)
+        rail.railBatteryPercent.text = percent
+        rail.railBatteryPercent.setTextColor(outline)
+        rail.railBatteryBolt.visibility = boltShown
+        tint(rail.railBatteryBolt, tint)
+        rail.railBattery.background = if (critical) drawable(R.drawable.status_icon_box_alarm) else null
+        rail.railBattery.contentDescription = description
     }
 
     private fun renderMode(s: StatusPanelState) {

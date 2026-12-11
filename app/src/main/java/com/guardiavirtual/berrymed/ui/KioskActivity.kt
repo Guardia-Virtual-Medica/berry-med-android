@@ -58,6 +58,7 @@ import com.guardiavirtual.berrymed.service.MonitorService
 import com.guardiavirtual.berrymed.service.TotemRuntime
 import com.guardiavirtual.berrymed.tele.KioskUrls
 import com.guardiavirtual.berrymed.databinding.ItemConnectionOptionBinding
+import com.guardiavirtual.berrymed.ui.status.BatteryNotice
 import com.guardiavirtual.berrymed.ui.status.ConnectionNotice
 import com.guardiavirtual.berrymed.ui.status.ConnectionOptions
 import com.guardiavirtual.berrymed.ui.status.ConnectionPrompt
@@ -303,6 +304,7 @@ class KioskActivity : AppCompatActivity() {
         otoscopeNotice.visibility = if (runtime().tele.status.waitingImage) View.VISIBLE else View.GONE
         renderOffline(snapshot.wifi)
         ConnectionNotice.check(this, runtime())
+        BatteryNotice.check(this, runtime())
         // Sin la página, la pantalla de sin conexión ya ofrece las redes: el cartel no se suma encima.
         connection.update(
             online = snapshot.wifi.connected && snapshot.wifi.validated,

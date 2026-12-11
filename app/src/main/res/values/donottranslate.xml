@@ -48,4 +48,6 @@
     <string name="language_name_es" translatable="false">Español</string>
     <string name="language_name_en" translatable="false">English</string>
     <string name="language_name_pt" translatable="false">Português</string>
+    <!-- La batería sin datos (plan 20): en lugar del porcentaje. -->
+    <string name="status_battery_unknown" translatable="false">—</string>
 </resources>

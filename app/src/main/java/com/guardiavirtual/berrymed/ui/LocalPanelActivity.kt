@@ -68,6 +68,7 @@ import com.guardiavirtual.berrymed.ui.panel.TempCard
 import com.guardiavirtual.berrymed.ui.panel.Tile
 import com.guardiavirtual.berrymed.ui.panel.Tone
 import com.guardiavirtual.berrymed.ui.panel.panelFormat
+import com.guardiavirtual.berrymed.ui.status.BatteryNotice
 import com.guardiavirtual.berrymed.ui.status.ModeSwitchDialog
 import com.guardiavirtual.berrymed.ui.status.PanelMode
 import com.guardiavirtual.berrymed.ui.status.StatusPanelActions
@@ -394,6 +395,8 @@ class LocalPanelActivity : AppCompatActivity() {
         binding.statusPanel.render(StatusPanelUi.build(snapshot, mode))
         // Sin el aviso «Sin conexión»: el Panel Local no usa la red y un diálogo taparía los vitales.
         // El estado del Wi-Fi se ve en el panel lateral.
+        // La batería del maletín sí: si se agota, se apagan los equipos de medición.
+        BatteryNotice.check(this, runtime())
     }
 
     /**

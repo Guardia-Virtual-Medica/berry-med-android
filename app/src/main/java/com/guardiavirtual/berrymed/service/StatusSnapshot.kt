@@ -37,6 +37,10 @@ data class StatusSnapshot(
     val connection: ConnectionResult? = null,
     /** Ahora, en `elapsedRealtime`: para saber si [connection] sigue valiendo. */
     val now: Long = 0L,
+    /** La batería del maletín (plan 20). */
+    val battery: BatteryView = BatteryView.NONE,
+    /** Sin monitor y con un ESP32-C3 sin permiso USB: puede ser él. */
+    val batteryPermissionMissing: Boolean = false,
 ) {
     companion object {
         val MODE_SWITCH_BLOCKED = txt(R.string.status_mode_blocked)

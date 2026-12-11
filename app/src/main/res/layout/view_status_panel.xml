@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    El panel lateral abierto, 296 dp: la cabecera con el Wi-Fi, Modo,
+    El panel lateral abierto, 296 dp: la cabecera con el Wi-Fi, la batería, Modo,
     Dispositivos y, pegado abajo, Sonido. Modo y Dispositivos
     scrollean si no entran (con el aviso del botón bloqueado, en una tablet
     más baja); Sonido queda siempre a la vista.
@@ -110,6 +110,59 @@
             android:layout_marginStart="10dp"
             android:contentDescription="@string/status_close"
             android:src="@drawable/ic_chevron_right" />
+    </LinearLayout>
+
+    <View style="@style/Status.Divider" />
+
+    <!--
+        La batería del maletín (plan 20): el ícono dibujado, el porcentaje y el
+        rayito mientras carga. Sin texto. Se toca sólo si falta el permiso USB
+        del monitor.
+    -->
+    <LinearLayout
+        android:id="@+id/batteryArea"
+        android:layout_width="match_parent"
+        android:layout_height="63dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="15dp"
+        android:paddingEnd="20dp">
+
+        <FrameLayout
+            android:id="@+id/batteryBox"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/panel_icon_box"
+            android:importantForAccessibility="no">
+
+            <com.guardiavirtual.berrymed.ui.status.BatteryIconView
+                android:id="@+id/batteryIcon"
+                android:layout_width="26dp"
+                android:layout_height="14dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
+
+        <TextView
+            android:id="@+id/batteryPercent"
+            style="@style/Panel.Text"
+            android:layout_marginStart="12dp"
+            android:fontFamily="@font/barlow_semi_condensed_semibold"
+            android:fontFeatureSettings="tnum"
+            android:textColor="@color/text2"
+            android:textSize="20sp"
+            tools:text="56%" />
+
+        <ImageView
+            android:id="@+id/batteryBolt"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginStart="4dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_bolt"
+            android:visibility="gone"
+            app:tint="@color/text2" />
     </LinearLayout>
 
     <View style="@style/Status.Divider" />

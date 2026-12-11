@@ -28,8 +28,9 @@ Croquis de Mauricio (electrónico del proyecto), 28 de octubre de 2026; armado v
 | Equipo | VID:PID | Clase USB | Cómo lo toma la app | Permiso USB |
 |---|---|---|---|---|
 | Plaqueta PM6750 (Berry) | `0483` (STM32) | Puerto serie virtual (CDC) | Puerto serie a 115200 baudios con tramas `55 AA`. Un puerto de ST que no contesta sigue siendo la plaqueta. | Sí |
-| Termómetro infrarrojo | Variable (chip serie) | Puerto serie USB | El puerto serie que no es la plaqueta; queda abierto esperando. Va en el puerto 3 del hub, siempre encendido. | Sí |
+| Termómetro infrarrojo | Variable (chip serie; los BBLove y Viproud, ESP32-C3 `303A:1001`) | Puerto serie USB | El puerto serie que no es la plaqueta; queda abierto esperando. Un ESP32-C3, sólo si respondió `whois` como termómetro (`04…`). Va en el puerto 3 del hub, siempre encendido. | Sí |
 | Hub YKUSH3 (Yepkit, USB 3.0) | `04D8:F11B` | HID | `usb/YkushHub.kt` | Sí |
+| Monitor de batería (SMBus del CH1000) | `303A:1001` (ESP32-C3) | Puerto serie virtual (CDC) | `usb/BatteryLink.kt`: el ESP32-C3 que responde `934201…` a `whois`. | Sí |
 | Otoscopio | `349C:3301` | UVC + audio + almacenamiento | Camera2/CameraX si la tablet lo lista como cámara externa; si no, libuvc. | Sí |
 | Adaptador de audio USB TTGK | `3302:29E3` | USB Audio Class 1.0 + HID | Por nombre de dispositivo de audio ("USB Audio" por defecto, configurable). | No |
 | Auricular USB de respaldo (ya no va en el armado) | Variable | USB Audio Class | Por nombre de dispositivo de audio ("H390", y si no "Logitech"; configurable). | No |
@@ -46,6 +47,14 @@ Croquis de Mauricio (electrónico del proyecto), 28 de octubre de 2026; armado v
 - Puerto serie USB. El chip puede variar; `usb_device_filter.xml` lista los fabricantes más comunes (WCH `1A86`, Silicon Labs `10C4`, FTDI `0403`, Espressif `303A`, Prolific `067B`, Arduino `2341`/`2A03`, Raspberry Pi `2E8A`, Microchip `04D8`).
 - Sólo manda una línea cuando alguien aprieta el gatillo. No tiene comando de "medir", así que no se lo puede reconocer por lo que transmite ni pedirle una lectura.
 - Va en el puerto 3 del YKUSH3 (plan 13), que queda **siempre encendido**, con y sin kiosco, en el Panel Local y en la videollamada: sus lecturas tienen que llegar en los dos. Si el puerto se enciende tarde, `ThermometerLink` lo toma solo: busca candidatos cada 2 s y `requestMissingPermissions` le pide el permiso USB cuando aparece (el filtro ya incluye los fabricantes de los chips serie).
+
+### Monitor de batería (plan 20)
+
+- Un ESP32-C3 con USB nativo que escucha el SMBus de la batería CH1000. `303A:1001` es el USB de **cualquier** ESP32-C3, y del maletín lo son también el termómetro Viproud, el BBLove, el tensiómetro U90B y el oxímetro Berry: se lo distingue sólo por `whois\n`. `whois` responde diez dígitos `TTBBMMFFRR`: tipo, marca, modelo, firmware y registro regulatorio. Los del maletín (11 dic 2026): monitor de batería `9342010100`, termómetro BBLove AET-R1D1/R1B1 `0417010100`, termómetro Viproud FC-IR209 `0416010000`, oxímetro Femmto OHT80 `0141011300`, oxímetro Berry BM1000D `0100000400`; el tensiómetro U90B todavía no tiene. El monitor se reconoce por `934201` (sin el firmware). Un ESP32-C3 sin probar, o que no responde, no lo toma nadie más; uno que responde tipo `04` queda para el termómetro, y uno de otro tipo, para nadie.
+- 115200 8N1, con DTR = 1 y RTS = 0 sin pulsos (un pulso reinicia el ESP32). Después de abrir, 500 ms antes de pedir nada.
+- `status\n` devuelve una línea JSON de unos 6 KB con todo lo de la batería. Sin pedirlo manda avisos de una línea: `boot`, `charger`, `battery`, `sleep` (≤ 2 %) y `charge_complete`. Un aviso puede llegar entre un `status` y su respuesta: la respuesta se reconoce por tener `battery_present` y no `event`.
+- La app pide `status` cada 30 s con alguna pantalla adelante, cada 60 s si no, y en el momento con un aviso. Tres consultas seguidas sin respuesta: cierra y vuelve a abrir.
+- Testing muestra el puerto, el `whois`, el estado y la última línea, con un botón **Pedir estado**.
 
 ### Hub YKUSH3
 

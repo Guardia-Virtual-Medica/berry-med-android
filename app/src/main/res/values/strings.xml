@@ -391,6 +391,11 @@
     <string name="testing_thermo_detail">%1$s · hace %2$d s\núltima línea: %3$s</string>
     <string name="testing_thermo_detail_never">%1$s · sin mediciones\núltima línea: %2$s</string>
     <string name="testing_thermo_trigger">Apretá el gatillo para medir</string>
+    <!-- Testing: el monitor de la batería del maletín (plan 20). %1$s es el puerto; %2$s, lo que respondió a whois; %3$s, el estado como en el panel lateral; %4$s, el principio de la última línea. -->
+    <string name="testing_card_battery">Monitor de batería</string>
+    <string name="testing_battery_poll">Pedir estado</string>
+    <string name="testing_battery_none">Sin monitor: ningún equipo respondió 9342010100 a whois</string>
+    <string name="testing_battery_detail">%1$s · whois %2$s\n%3$s\núltima línea: %4$s</string>
 
     <!-- Testing: el hub YKUSH3. En «Puerto %1$d · %2$s», %2$s es el equipo que va en ese puerto. -->
     <string name="testing_ykush_connected">Conectado · 04D8:F11B</string>
@@ -452,6 +457,41 @@
     <string name="status_wifi_no_internet">Sin internet</string>
     <string name="status_signal_weak">Señal débil</string>
     <string name="status_signal_good">Señal buena</string>
+    <!-- La batería del maletín (plan 20). El panel lateral muestra sólo el porcentaje; los estados los muestra Testing y los lee el lector de pantalla. -->
+    <string name="status_battery">Batería</string>
+    <!-- El porcentaje de carga, a la derecha de la fila y debajo del ícono en el riel. -->
+    <string name="status_battery_percent">%1$d%%</string>
+    <string name="status_battery_charging">Cargando</string>
+    <!-- %1$s es cuánto falta para llenarse, por ejemplo «2 h 5 min». -->
+    <string name="status_battery_charging_until">Cargando · llena en %1$s</string>
+    <string name="status_battery_full">Carga completa</string>
+    <!-- El cargador está enchufado pero no entra corriente. -->
+    <string name="status_battery_plugged">Enchufada, no carga</string>
+    <!-- %1$s es cuánto queda de batería al ritmo de ahora, por ejemplo «3 h 20 min». -->
+    <string name="status_battery_left">Quedan %1$s</string>
+    <string name="status_battery_in_use">En uso</string>
+    <string name="status_battery_empty">Agotada: enchufá el cargador</string>
+    <string name="status_battery_absent">Sin batería puesta</string>
+    <string name="status_battery_absent_plugged">Sin batería, con cargador</string>
+    <string name="status_battery_fault">No se puede leer</string>
+    <string name="status_battery_stale">Sin datos recientes</string>
+    <!-- El maletín no tiene (o no responde) el monitor de la batería. -->
+    <string name="status_battery_no_monitor">Sin monitor de batería</string>
+    <!-- Duraciones abreviadas: «h» y «min» no cambian con la cantidad (por eso no son plurals). -->
+    <string name="duration_minutes" tools:ignore="PluralsCandidate">%1$d min</string>
+    <string name="duration_hours" tools:ignore="PluralsCandidate">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+
+    <!-- Los avisos de batería del maletín (plan 20): con 25 %, con 10 % y cuando se agota. -->
+    <string name="battery_alert_low_title">Batería baja</string>
+    <string name="battery_alert_low_body">Al maletín le queda %1$d %% de batería. Enchufá el cargador cuando puedas, así no se apagan los equipos a mitad de una atención.</string>
+    <string name="battery_alert_critical_title">Batería casi agotada</string>
+    <string name="battery_alert_critical_body">Al maletín le queda %1$d %% de batería. Enchufá el cargador ahora: si se agota, se apagan los equipos de medición.</string>
+    <string name="battery_alert_empty_title">Batería agotada</string>
+    <string name="battery_alert_empty_body">La batería del maletín se agotó. Enchufá el cargador ahora: los equipos de medición se pueden apagar enseguida.</string>
+    <!-- Debajo del texto del aviso: %1$s es cuánto queda al ritmo de ahora, por ejemplo «40 min». -->
+    <string name="battery_alert_time">Tiempo estimado: %1$s</string>
+    <string name="battery_alert_ok">Entendido</string>
     <!-- Los nombres de las filas de Dispositivos (SpO2 y ECG no se traducen: están en donottranslate.xml). -->
     <string name="status_device_pressure">Presión</string>
     <string name="status_device_temperature">Temperatura</string>

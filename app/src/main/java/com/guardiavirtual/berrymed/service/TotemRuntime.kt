@@ -5,6 +5,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.PowerManager
 import android.os.SystemClock
 import android.hardware.usb.UsbDevice
 import android.media.AudioManager
@@ -51,6 +52,8 @@ import com.guardiavirtual.berrymed.tele.RoomState
 import com.guardiavirtual.berrymed.tele.TeleOrder
 import com.guardiavirtual.berrymed.tele.TeleStreamer
 import com.guardiavirtual.berrymed.tele.TeleView
+import com.guardiavirtual.berrymed.usb.BatteryLink
+import com.guardiavirtual.berrymed.usb.BatteryPoll
 import com.guardiavirtual.berrymed.usb.BerryLink
 import com.guardiavirtual.berrymed.usb.DeviceInventory
 import com.guardiavirtual.berrymed.usb.ThermometerLink
@@ -91,6 +94,7 @@ class TotemRuntime(context: Context) {
     private val inventory = DeviceInventory(appContext)
     private val berry = BerryLink(hub, parser, { config.tuning() }, ::log)
     private val thermo = ThermometerLink(hub, { berry.connected }, ::log)
+    private val battery = BatteryLink(hub, ::batteryIntervalMs, ::log)
     private val poster = MetricsPoster()
 
     /** Paquetes de la consulta en curso que la cola llena tiró sin mandar. */
@@ -282,6 +286,24 @@ class TotemRuntime(context: Context) {
     /** La red de la tablet, para el aviso «Sin conexión» de la pantalla principal. */
     val wifiState get() = wifi.state
     private val audioManager = appContext.getSystemService(AudioManager::class.java)
+    private val powerManager = appContext.getSystemService(PowerManager::class.java)
+
+    /**
+     * Cuántas pantallas de la app están entre su `onStart` y su `onStop`
+     * (lo cuenta [com.guardiavirtual.berrymed.BerryMedApp]). Con alguna
+     * adelante la batería se consulta más seguido ([BatteryPoll]).
+     */
+    private val visibleScreens = java.util.concurrent.atomic.AtomicInteger()
+
+    /** Si Uso de batería está abierta: la consulta va más seguido (plan 20). */
+    @Volatile var batteryDetailOpen = false
+        set(value) {
+            field = value
+            if (value) battery.pollNow()
+        }
+
+    /** Cuándo avisar que la batería se acaba; lo consultan las pantallas en su refresco. */
+    val batteryAlerts = BatteryAlerts()
 
     /**
      * Si el panel lateral está abierto o en el riel. Vive sólo en memoria: se
@@ -367,6 +389,7 @@ class TotemRuntime(context: Context) {
         wifi.start()
         thread(name = "berry-usb", isDaemon = true) { berry.run() }
         thread(name = "berry-thermo", isDaemon = true) { thermo.run() }
+        thread(name = "berry-battery", isDaemon = true) { battery.run() }
         thread(name = "berry-post", isDaemon = true) { postLoop() }
         thread(name = "berry-watch", isDaemon = true) { watchLoop() }
     }
@@ -387,6 +410,38 @@ class TotemRuntime(context: Context) {
             else "[YKUSH] El kiosco dejó de estar adelante: se buscan los puertos en reposo",
         )
         hubRest.again()
+    }
+
+    /** Una pantalla de la app quedó adelante. La primera, después de ninguna, pide la batería ya. */
+    fun screenStarted() {
+        if (visibleScreens.incrementAndGet() == 1) battery.pollNow()
+    }
+
+    fun screenStopped() {
+        visibleScreens.updateAndGet { (it - 1).coerceAtLeast(0) }
+    }
+
+    private fun batteryIntervalMs(): Long = BatteryPoll.intervalMs(
+        foreground = visibleScreens.get() > 0,
+        screenOn = powerManager?.isInteractive != false,
+        detailOpen = batteryDetailOpen,
+    )
+
+    /** La batería del maletín como se muestra ahora. Barata y sin efectos: se pide cada medio segundo. */
+    fun batteryView(): BatteryView =
+        battery.tracker.view(System.nanoTime(), BatteryPoll.staleNanos(batteryIntervalMs()))
+
+    /** Para Testing: el puerto del monitor, su `whois` y la última línea, o null sin monitor. */
+    fun batteryLinkInfo(): BatteryLinkInfo = BatteryLinkInfo(
+        connected = battery.connected,
+        port = battery.portName,
+        whois = battery.whois.takeIf { battery.connected },
+        lastLine = battery.lastLine,
+    )
+
+    /** El botón «Pedir estado» de Testing. */
+    fun pollBatteryNow() {
+        battery.pollNow()
     }
 
     fun requestUsbPermissionAgain() {
@@ -1164,6 +1219,8 @@ class TotemRuntime(context: Context) {
         otoscopeWaitingImage = tele.status.waitingImage,
         connection = lastConnection,
         now = SystemClock.elapsedRealtime(),
+        battery = batteryView(),
+        batteryPermissionMissing = !battery.connected && hub.espressifWithoutPermission(),
     )
 
     /**

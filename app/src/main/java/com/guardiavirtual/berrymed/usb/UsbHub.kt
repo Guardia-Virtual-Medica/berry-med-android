@@ -8,6 +8,7 @@ import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbManager
 import android.os.Build
+import com.guardiavirtual.berrymed.protocol.WhoisId
 import com.hoho.android.usbserial.driver.UsbSerialDriver
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
@@ -16,12 +17,23 @@ import com.hoho.android.usbserial.driver.UsbSerialProber
  * Dispositivos USB del tótem: los puertos serie y el hub YKUSH3, con un permiso
  * por dispositivo. También lleva qué puertos ya se probaron y no son la
  * plaqueta: ésos quedan para el termómetro, que sólo habla cuando alguien mide.
+ * Y qué puertos son el monitor de la batería (plan 20), que nadie más toma.
  */
 class UsbHub(context: Context) {
     private val appContext = context.applicationContext
     val manager: UsbManager = appContext.getSystemService(Context.USB_SERVICE) as UsbManager
     private val busy = HashSet<Int>()
     private val notBerry = HashSet<Int>()
+
+    /** Los puertos que respondieron `whois` como el monitor de la batería ([BatteryLink]). */
+    private val batteryMonitors = HashSet<Int>()
+
+    /**
+     * Los `303A:1001` que se probaron y no son el monitor, con lo que
+     * respondieron a `whois` (null: mandaron tramas de la plaqueta o una
+     * lectura del termómetro). Ver [thermometerMayTake].
+     */
+    private val notBatteryMonitor = HashMap<Int, WhoisId?>()
     private val requests = PermissionRequests(PERMISSION_GRACE_NANOS, PERMISSION_TIMEOUT_NANOS)
 
     fun permissionIntent(): PendingIntent {
@@ -49,7 +61,12 @@ class UsbHub(context: Context) {
         val devices = totemDevices()
         val now = System.nanoTime()
         requests.observe(devices.map { it.deviceId }.toSet(), now)
-        synchronized(notBerry) { notBerry.retainAll(manager.deviceList.values.map { it.deviceId }.toSet()) }
+        val present = manager.deviceList.values.map { it.deviceId }.toSet()
+        synchronized(notBerry) { notBerry.retainAll(present) }
+        synchronized(batteryMonitors) {
+            batteryMonitors.retainAll(present)
+            notBatteryMonitor.keys.retainAll(present)
+        }
         val missing = devices.filter { !manager.hasPermission(it) && !isOtoscope(it) }
         val order = inAskOrder(missing.map { it.deviceId to UsbRole.of(it.vendorId, it.productId) })
         val next = requests.next(order, now) ?: return
@@ -76,6 +93,15 @@ class UsbHub(context: Context) {
     /** Cuenta también el otoscopio, aunque no se le pida solo: la pantalla dice que falta. */
     fun permissionMissing(): Boolean = totemDevices().any { !manager.hasPermission(it) }
 
+    /**
+     * Si hay un ESP32-C3 (`303A:1001`) enchufado sin permiso USB: puede ser el
+     * monitor de la batería, el termómetro u otro equipo del maletín. La fila
+     * de la batería dice «Falta permiso» con esto, si el monitor no está.
+     */
+    fun espressifWithoutPermission(): Boolean = manager.deviceList.values.any {
+        KnownDevices.isBatteryMonitorCandidate(it.vendorId, it.productId) && !manager.hasPermission(it)
+    }
+
     /** Qué equipos del tótem están enchufados sin permiso, para las filas del panel lateral. */
     fun missingPermissions(): Set<UsbRole> =
         totemDevices().filter { !manager.hasPermission(it) }.map { UsbRole.of(it.vendorId, it.productId) }.toSet()
@@ -94,19 +120,59 @@ class UsbHub(context: Context) {
         synchronized(notBerry) { notBerry.remove(deviceId) }
     }
 
-    /** Puertos que todavía pueden ser la plaqueta. */
+    fun markBatteryMonitor(deviceId: Int) {
+        synchronized(batteryMonitors) {
+            batteryMonitors.add(deviceId)
+            notBatteryMonitor.remove(deviceId)
+        }
+    }
+
+    fun markNotBatteryMonitor(deviceId: Int, whois: WhoisId?) {
+        synchronized(batteryMonitors) {
+            batteryMonitors.remove(deviceId)
+            notBatteryMonitor[deviceId] = whois
+        }
+    }
+
+    /** Si el equipo dijo por `whois` que es otra cosa que un termómetro (un oxímetro, por ejemplo). */
+    private fun notThermometer(device: UsbDevice): Boolean = synchronized(batteryMonitors) {
+        notBatteryMonitor[device.deviceId]?.isThermometer == false
+    }
+
+    /** Si el puerto queda para el monitor de la batería: lo es o todavía no se probó. Ver [reservedForBattery]. */
+    private fun reserved(device: UsbDevice): Boolean = synchronized(batteryMonitors) {
+        reservedForBattery(
+            KnownDevices.isBatteryMonitorCandidate(device.vendorId, device.productId),
+            confirmed = device.deviceId in batteryMonitors,
+            provenNot = device.deviceId in notBatteryMonitor.keys,
+        )
+    }
+
+    /** Puertos que todavía pueden ser la plaqueta. Nunca uno del monitor de la batería. */
     fun berryCandidates(): List<UsbSerialDriver> {
         val excluded = synchronized(notBerry) { notBerry.toSet() }
-        return serialDrivers().filter { it.device.deviceId !in excluded }
+        return serialDrivers().filter { it.device.deviceId !in excluded && !reserved(it.device) }
     }
 
     /** Puertos que el termómetro puede tomar. Ver [thermometerMayTake]. */
     fun thermometerCandidates(berryUp: Boolean): List<UsbSerialDriver> {
         val excluded = synchronized(notBerry) { notBerry.toSet() }
         return serialDrivers().filter { driver ->
-            thermometerMayTake(driver.device.vendorId, driver.device.deviceId in excluded, berryUp)
+            thermometerMayTake(
+                driver.device.vendorId,
+                driver.device.deviceId in excluded,
+                berryUp,
+                reservedForBattery = reserved(driver.device),
+                otherDevice = notThermometer(driver.device),
+            )
         }
     }
+
+    /**
+     * Puertos que pueden ser el monitor de la batería: los `303A:1001` con
+     * permiso y libres, menos los que ya se probaron y no lo son.
+     */
+    fun batteryCandidates(): List<UsbSerialDriver> = serialDrivers().filter { reserved(it.device) }
 
     /** El hub YKUSH3, sólo si ya tiene permiso. */
     fun ykushDevice(): UsbDevice? =
@@ -128,7 +194,12 @@ class UsbHub(context: Context) {
     fun isPresent(device: UsbDevice): Boolean =
         manager.deviceList.values.any { it.deviceId == device.deviceId }
 
-    fun open(driver: UsbSerialDriver): SerialHandle? {
+    /**
+     * Abre el puerto a 115200 8N1. [dtr] y [rts], si van, se ponen apenas
+     * abre: el monitor de la batería necesita DTR = 1 para transmitir y RTS = 0
+     * (un pulso puede reiniciarlo). Los demás equipos quedan como hasta ahora.
+     */
+    fun open(driver: UsbSerialDriver, dtr: Boolean? = null, rts: Boolean? = null): SerialHandle? {
         val connection = manager.openDevice(driver.device) ?: return null
         val port = driver.ports.firstOrNull()
         if (port == null) {
@@ -138,6 +209,8 @@ class UsbHub(context: Context) {
         return try {
             port.open(connection)
             port.setParameters(BAUD, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
+            if (rts != null) port.rts = rts
+            if (dtr != null) port.dtr = dtr
             SerialHandle(driver.device, connection, port)
         } catch (_: Exception) {
             try {
@@ -205,11 +278,29 @@ class UsbHub(context: Context) {
          * probó y no es la plaqueta, o cualquiera mientras la plaqueta está
          * conectada, porque hay una sola. Nunca uno de ST: ése es la plaqueta,
          * aunque esté muda, y tiene que quedar libre para cuando arranque.
+         * Tampoco uno [reservedForBattery] (el monitor de la batería, o un
+         * ESP32-C3 que todavía no respondió `whois`), ni uno que por `whois`
+         * dijo ser otro equipo ([otherDevice], un oxímetro por ejemplo).
          */
-        fun thermometerMayTake(vendorId: Int, provenNotBerry: Boolean, berryUp: Boolean): Boolean {
-            if (vendorId == STM32_VENDOR) return false
+        fun thermometerMayTake(
+            vendorId: Int,
+            provenNotBerry: Boolean,
+            berryUp: Boolean,
+            reservedForBattery: Boolean = false,
+            otherDevice: Boolean = false,
+        ): Boolean {
+            if (vendorId == STM32_VENDOR || reservedForBattery || otherDevice) return false
             return provenNotBerry || berryUp
         }
+
+        /**
+         * Un puerto queda para el monitor de la batería si es un `303A:1001`
+         * ([candidate]) que respondió como el monitor ([confirmed]) o que
+         * todavía no se probó o no respondió. Uno que respondió otro número
+         * ([provenNot]) queda libre: el termómetro también es un ESP32-C3.
+         */
+        fun reservedForBattery(candidate: Boolean, confirmed: Boolean, provenNot: Boolean): Boolean =
+            candidate && (confirmed || !provenNot)
     }
 }
 
@@ -240,7 +331,9 @@ enum class UsbRole {
         /**
          * De los dispositivos del tótem (puertos serie, el YKUSH3 y el
          * otoscopio): un puerto de ST es la plaqueta, y cualquier otro puerto
-         * serie, el termómetro, que nunca toma uno de ST.
+         * serie, el termómetro, que nunca toma uno de ST. Un `303A:1001` sin
+         * permiso puede ser el termómetro o el monitor de la batería: sin
+         * abrirlo no se sabe, y queda como termómetro ([espressifWithoutPermission]).
          */
         fun of(vendorId: Int, productId: Int): UsbRole = when {
             KnownDevices.isYkush3(vendorId, productId) -> HUB

@@ -347,6 +347,10 @@
     <string name="testing_thermo_detail">%1$s · %2$d s ago\nlast line: %3$s</string>
     <string name="testing_thermo_detail_never">%1$s · no measurements\nlast line: %2$s</string>
     <string name="testing_thermo_trigger">Pull the trigger to measure</string>
+    <string name="testing_card_battery">Battery monitor</string>
+    <string name="testing_battery_poll">Request status</string>
+    <string name="testing_battery_none">No monitor: no device answered 9342010100 to whois</string>
+    <string name="testing_battery_detail">%1$s · whois %2$s\n%3$s\nlast line: %4$s</string>
     <string name="testing_ykush_connected">Connected · 04D8:F11B</string>
     <string name="testing_ykush_disconnected">Not connected</string>
     <string name="testing_ykush_reading">Reading…</string>
@@ -392,6 +396,32 @@
     <string name="status_wifi_no_internet">No internet</string>
     <string name="status_signal_weak">Weak signal</string>
     <string name="status_signal_good">Good signal</string>
+    <string name="status_battery">Battery</string>
+    <string name="status_battery_percent">%1$d%%</string>
+    <string name="status_battery_charging">Charging</string>
+    <string name="status_battery_charging_until">Charging · full in %1$s</string>
+    <string name="status_battery_full">Fully charged</string>
+    <string name="status_battery_plugged">Plugged in, not charging</string>
+    <string name="status_battery_left">%1$s left</string>
+    <string name="status_battery_in_use">In use</string>
+    <string name="status_battery_empty">Empty: plug in the charger</string>
+    <string name="status_battery_absent">No battery fitted</string>
+    <string name="status_battery_absent_plugged">No battery, charger plugged in</string>
+    <string name="status_battery_fault">Cannot be read</string>
+    <string name="status_battery_stale">No recent data</string>
+    <string name="status_battery_no_monitor">No battery monitor</string>
+    <string name="duration_minutes" tools:ignore="PluralsCandidate">%1$d min</string>
+    <string name="duration_hours" tools:ignore="PluralsCandidate">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+
+    <string name="battery_alert_low_title">Low battery</string>
+    <string name="battery_alert_low_body">The case has %1$d%% battery left. Plug in the charger when you can, so the devices don\'t switch off in the middle of a visit.</string>
+    <string name="battery_alert_critical_title">Battery almost empty</string>
+    <string name="battery_alert_critical_body">The case has %1$d%% battery left. Plug in the charger now: if it runs out, the measuring devices switch off.</string>
+    <string name="battery_alert_empty_title">Battery empty</string>
+    <string name="battery_alert_empty_body">The case battery has run out. Plug in the charger now: the measuring devices may switch off at any moment.</string>
+    <string name="battery_alert_time">Estimated time: %1$s</string>
+    <string name="battery_alert_ok">Got it</string>
     <string name="status_device_pressure">BP</string>
     <string name="status_device_temperature">Temperature</string>
     <string name="status_device_otoscope">Otoscope</string>

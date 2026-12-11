@@ -283,6 +283,16 @@ Visto en la tablet de pruebas y confirmado con el código del proveedor Koplak, 
 - Un test (`StringsCatalogTest`) falla si una entrada de cualquier diccionario vuelve a decir «Berry Med».
 - Queda por ver en la tablet: el nombre bajo el ícono en su launcher y en el cartel «Select a Home app», y que al actualizar de 1.5.0 a 1.5.1 siga elegida como app de inicio (el paquete y la actividad son los mismos, así que no debería preguntar).
 
+## 11 de diciembre de 2026
+
+### La batería del maletín (plan 20)
+
+- El maletín tiene un monitor de la batería (ESP32-C3 que escucha el SMBus del CH1000, USB `303A:1001`). La app muestra el porcentaje en el panel lateral, debajo del Wi-Fi, en naranja con 25 % o menos y en rojo con 10 % o menos, con un rayito mientras carga. **Sin texto**: sólo «56%» y el rayito.
+- **Se reconoce sólo por `whois`.** El termómetro Viproud, el BBLove, el tensiómetro U90B, el oxímetro Berry y el monitor son todos ESP32-C3: el VID:PID no distingue nada y adivinar por el JSON o las tramas es frágil. Cada uno responde un número de catálogo `TTBBMMFFRR` (tipo, marca, modelo, firmware, registro): el monitor `9342010100`, los termómetros BBLove `0417010100` y Viproud `0416010000`, los oxímetros Femmto `0141011300` y Berry `0100000400`. El monitor se reconoce por `934201` (sin el firmware, que cambia). Hasta que responde, el termómetro y la plaqueta no tocan un `303A:1001`, y el termómetro sólo toma uno de tipo `04`.
+- **Avisos:** con 25 % uno, una vez por cada vez que baja (con 3 puntos de histéresis, para que no se repita en el borde); con 10 % uno rojo que vuelve cada 5 minutos mientras no se enchufe. Al enchufar se cierran solos. El `low_battery` del equipo (15 %) cuenta como bajo, no como crítico.
+- **Consultas:** cada 30 s con la app adelante y cada 60 s si no; el cargador y el pack avisan solos (firmware del 11 de diciembre), así que no hace falta preguntar más seguido. Es un mensaje por USB, no tráfico de red.
+- El historial de carga se guarda **sólo en la tablet** (PR 2, Configuración → Uso de batería).
+
 ## Pendiente
 
 - El otoscopio en la teleconsulta (`UvcOtoscopeFrames`) no reabre al reconectarse: si el médico lo pide antes de que alguien elija «Computer», falla. El panel lateral dice «En vivo» apenas abre, sin esperar la imagen. La cadencia del otoscopio (5 a 9 cuadros por segundo), a confirmar con buena luz.
