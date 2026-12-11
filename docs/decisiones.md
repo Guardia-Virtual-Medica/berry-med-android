@@ -291,7 +291,8 @@ Visto en la tablet de pruebas y confirmado con el código del proveedor Koplak, 
 - **Se reconoce sólo por `whois`.** El termómetro Viproud, el BBLove, el tensiómetro U90B, el oxímetro Berry y el monitor son todos ESP32-C3: el VID:PID no distingue nada y adivinar por el JSON o las tramas es frágil. Cada uno responde un número de catálogo `TTBBMMFFRR` (tipo, marca, modelo, firmware, registro): el monitor `9342010100`, los termómetros BBLove `0417010100` y Viproud `0416010000`, los oxímetros Femmto `0141011300` y Berry `0100000400`. El monitor se reconoce por `934201` (sin el firmware, que cambia). Hasta que responde, el termómetro y la plaqueta no tocan un `303A:1001`, y el termómetro sólo toma uno de tipo `04`.
 - **Avisos:** con 25 % uno, una vez por cada vez que baja (con 3 puntos de histéresis, para que no se repita en el borde); con 10 % uno rojo que vuelve cada 5 minutos mientras no se enchufe. Al enchufar se cierran solos. El `low_battery` del equipo (15 %) cuenta como bajo, no como crítico.
 - **Consultas:** cada 30 s con la app adelante y cada 60 s si no; el cargador y el pack avisan solos (firmware del 11 de diciembre), así que no hace falta preguntar más seguido. Es un mensaje por USB, no tráfico de red.
-- El historial de carga se guarda **sólo en la tablet** (PR 2, Configuración → Uso de batería).
+- El historial de carga se guarda **sólo en la tablet**, 7 días, una muestra por minuto (PR 2, Configuración → Uso de batería). No se manda a OnDoctor.
+- En el panel lateral, **sólo el porcentaje y el rayito**: el estado en palabras («Cargando», «Quedan 3 h») va en Uso de batería y en Testing.
 
 ## Pendiente
 

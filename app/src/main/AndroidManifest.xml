@@ -112,6 +112,13 @@
             android:theme="@style/Theme.BerryMed.Panel"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Configuración → Uso de batería (plan 20): la carga, el gráfico y el estado de la batería del maletín. Sólo desde la configuración. -->
+        <activity
+            android:name=".ui.BatteryActivity"
+            android:configChanges="orientation|screenSize|screenLayout"
+            android:exported="false"
+            android:theme="@style/Theme.BerryMed.Panel" />
+
         <!-- Configuración → Conexión y redes: el Internet del maletín y «Probar conexión». Sólo desde la configuración. -->
         <activity
             android:name=".ui.NetworkActivity"

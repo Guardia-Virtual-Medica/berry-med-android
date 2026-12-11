@@ -6,6 +6,7 @@ import com.guardiavirtual.berrymed.protocol.BatteryLine
 import com.guardiavirtual.berrymed.protocol.BatteryProtocol
 import com.guardiavirtual.berrymed.protocol.WhoisId
 import com.guardiavirtual.berrymed.service.BatteryTracker
+import com.guardiavirtual.berrymed.service.BatteryUsage
 import java.io.IOException
 
 /**
@@ -27,6 +28,8 @@ class BatteryLink(
     private val hub: UsbHub,
     private val interval: () -> Long,
     private val log: (String) -> Unit,
+    /** Después de cada respuesta (null) y de cada aviso (su nombre en el historial): para anotar el historial. */
+    private val onUpdate: (event: String?) -> Unit = {},
 ) {
     @Volatile var running: Boolean = true
 
@@ -225,6 +228,7 @@ class BatteryLink(
             is BatteryLine.Status -> {
                 schedule.answered()
                 tracker.onStatus(parsed.reading, now)
+                onUpdate(null)
             }
             is BatteryLine.Event -> {
                 val event = parsed.event
@@ -247,9 +251,19 @@ class BatteryLink(
                     is BatteryEvent.ChargeComplete -> log("[BATERIA] Carga completa")
                     is BatteryEvent.Other -> Unit
                 }
+                historyEvent(event)?.let(onUpdate)
             }
             is BatteryLine.Whois, is BatteryLine.Other -> Unit
         }
+    }
+
+    /** El nombre del aviso en el historial; null si no se anota. */
+    private fun historyEvent(event: BatteryEvent): String? = when (event) {
+        is BatteryEvent.Charger -> if (event.plugged) BatteryUsage.EVENT_CHARGER_ON else BatteryUsage.EVENT_CHARGER_OFF
+        is BatteryEvent.Battery -> if (event.present) BatteryUsage.EVENT_BATTERY_IN else BatteryUsage.EVENT_BATTERY_OUT
+        is BatteryEvent.ChargeComplete -> BatteryUsage.EVENT_FULL
+        is BatteryEvent.Sleep -> BatteryUsage.EVENT_SLEEP
+        is BatteryEvent.Boot, is BatteryEvent.Other -> null
     }
 
     private fun sleep(ms: Long) {

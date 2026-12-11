@@ -94,7 +94,10 @@ class TotemRuntime(context: Context) {
     private val inventory = DeviceInventory(appContext)
     private val berry = BerryLink(hub, parser, { config.tuning() }, ::log)
     private val thermo = ThermometerLink(hub, { berry.connected }, ::log)
-    private val battery = BatteryLink(hub, ::batteryIntervalMs, ::log)
+    private val battery = BatteryLink(hub, ::batteryIntervalMs, ::log) { event -> recordBattery(event) }
+
+    /** El historial de la batería, sólo en la tablet (plan 20): lo lee Uso de batería. */
+    val batteryHistory = BatteryHistory(java.io.File(appContext.filesDir, "battery"), log = ::log)
     private val poster = MetricsPoster()
 
     /** Paquetes de la consulta en curso que la cola llena tiró sin mandar. */
@@ -426,6 +429,10 @@ class TotemRuntime(context: Context) {
         screenOn = powerManager?.isInteractive != false,
         detailOpen = batteryDetailOpen,
     )
+
+    private fun recordBattery(event: String?) {
+        batteryHistory.record(batteryView(), System.currentTimeMillis(), event)
+    }
 
     /** La batería del maletín como se muestra ahora. Barata y sin efectos: se pide cada medio segundo. */
     fun batteryView(): BatteryView =
