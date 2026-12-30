@@ -62,6 +62,8 @@ Regla que ordena todo, la misma del plan 16: **el panel muestra, no decide.** La
 - `berryCandidates` (`usb/UsbHub.kt:98`) deja afuera los puertos confirmados como monitor. Hoy `BerryLink.probe` (`usb/BerryLink.kt:151`) abriría el monitor, le mandaría la secuencia de arranque del PM6750 y esperaría 5 s una cabecera `55 AA` antes de soltarlo.
 - `thermometerMayTake` (`:209`) no toma un `303A:1001` hasta que esté probado que no es el monitor. Sacá la condición a una función pura con test, como la de hoy.
 - Si un puerto confirmado como monitor manda tramas `55 AA` o lecturas del termómetro, se lo devuelve, como hace `ThermometerLink` con la plaqueta.
+> **Cambió el 30 de diciembre de 2026.** Lo del punto que sigue ya no es así: uno que no responde `whois` se escucha, y una medición lo confirma como termómetro. El reconocimiento pasó de `BatteryLink` a `WhoisLink`. Ver `docs/decisiones.md`.
+
 - Un `303A:1001` que no responde `whois` **sigue reservado** (nadie lo toma) y se vuelve a probar a los 10 s: sin respuesta no se sabe qué es. El termómetro toma sólo uno que respondió tipo `04` (o mandó una lectura); uno que respondió otro tipo (un oxímetro) no lo toma.
 - Sin monitor y con un ESP32-C3 sin permiso, la fila de la batería se toca para pedir el permiso (`UsbHub.espressifWithoutPermission`): puede ser él.
 

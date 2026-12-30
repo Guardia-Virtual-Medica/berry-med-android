@@ -25,6 +25,7 @@ class StatusPanelUiTest {
         lastDataAge: Double? = 0.2,
         leadOff: Boolean = false,
         thermoConnected: Boolean = true,
+        thermoUnconfirmed: Boolean = false,
         otoscopePlugged: Boolean = true,
         otoscopeState: OtoscopePower.State = OtoscopePower.State.OFF,
         stethoPlugged: Boolean = true,
@@ -48,6 +49,7 @@ class StatusPanelUiTest {
             vitals = VitalSigns(heartRate = "72"),
             ecgInfo = EcgInfo(leadOff = leadOff, weakSignal = false),
             thermoConnected = thermoConnected,
+            thermoUnconfirmed = thermoUnconfirmed,
             thermoReading = null,
             thermoAtMillis = null,
             nibpRunning = false,
@@ -118,6 +120,7 @@ class StatusPanelUiTest {
     fun thermometerRow() {
         assertEquals(ok("Conectado"), row(status(), "Temperatura").pair())
         assertEquals(bad("Desconectado"), row(status(thermoConnected = false), "Temperatura").pair())
+        assertEquals(warn("Por confirmar"), row(status(thermoConnected = false, thermoUnconfirmed = true), "Temperatura").pair())
     }
 
     @Test

@@ -216,6 +216,7 @@
     <string name="local_temp">Temperatura</string>
     <string name="local_thermo_off">Termômetro infravermelho desconectado</string>
     <string name="local_thermo_wait">Aperte o botão para medir</string>
+    <string name="local_thermo_unconfirmed">Aperte o botão para confirmar o termômetro</string>
     <string name="local_unit_bpm">bpm</string>
     <string name="local_unit_rpm">irpm</string>
     <string name="local_percent">%1$s%%</string>
@@ -344,6 +345,7 @@
     <string name="testing_nibp_detail_idle">manguito %1$d mmHg\nestado: em espera</string>
     <string name="testing_nibp_detail_idle_last">manguito %1$d mmHg\nestado: em espera (último 0x%2$02X)</string>
     <string name="testing_thermo_disconnected">Termômetro não conectado</string>
+    <string name="testing_thermo_unconfirmed">Um equipamento não respondeu ao whois: aperte o gatilho para confirmar que é o termômetro</string>
     <string name="testing_thermo_detail">%1$s · há %2$d s\núltima linha: %3$s</string>
     <string name="testing_thermo_detail_never">%1$s · sem medições\núltima linha: %2$s</string>
     <string name="testing_thermo_trigger">Aperte o gatilho para medir</string>
@@ -385,6 +387,7 @@
     <string name="status_connecting">Conectando</string>
     <string name="status_disconnected">Desconectado</string>
     <string name="status_ready">Pronto</string>
+    <string name="status_unconfirmed">A confirmar</string>
     <string name="status_live">Ao vivo</string>
     <string name="status_waiting_image">Aguardando imagem</string>
     <string name="status_no_hub">Sem hub</string>
@@ -545,6 +548,7 @@
     <string name="rt_last_data_none">Último dado: nenhum</string>
     <string name="rt_last_data_ago">Último dado: há %1$.1f s</string>
     <string name="rt_thermo_disconnected">Termômetro não conectado.</string>
+    <string name="rt_thermo_unconfirmed">Termômetro a confirmar: falta uma medição.</string>
     <string name="rt_thermo_connected">Termômetro conectado.</string>
     <string name="rt_thermo_no_reading">Termômetro conectado, ainda sem medições.</string>
     <string name="rt_hub_present">Hub YKUSH3 presente.</string>

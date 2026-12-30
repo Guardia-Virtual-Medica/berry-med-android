@@ -44,6 +44,15 @@ class TotemStatusTest {
             "Termómetro conectado. Hub YKUSH3 presente. La sesión está enviando.",
             es(TotemStatus.others(true, thermoMeasured = true, hubPlugged = true, active = true, missing = emptyList(), permissionMissing = false)),
         )
+        assertEquals(
+            "Termómetro por confirmar: falta una medición. Hub YKUSH3 presente. La sesión está detenida.",
+            es(
+                TotemStatus.others(
+                    false, thermoMeasured = false, hubPlugged = true, active = false, missing = emptyList(),
+                    permissionMissing = false, thermoUnconfirmed = true,
+                ),
+            ),
+        )
         val missing = BerryConfig(apiBaseUrl = "", totemId = "", publicChannel = "private-x").missingFields()
         assertEquals(
             "Termómetro conectado, sin mediciones todavía. Hub YKUSH3 sin conectar. La sesión está detenida. " +

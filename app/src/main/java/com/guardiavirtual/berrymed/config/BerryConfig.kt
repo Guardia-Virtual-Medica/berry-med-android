@@ -71,6 +71,9 @@ data class BerryConfig(
     /** Si hay un Internet del maletín cargado. */
     fun suitcaseConfigured(): Boolean = suitcaseSsid.isNotBlank()
 
+    /** Los puertos del otoscopio, el estetoscopio y el termómetro, para saber si un guardado los cambió. */
+    fun ykushPorts(): List<Int> = listOf(ykushOtoscopePort, ykushStethoscopePort, ykushThermometerPort)
+
     /** Qué equipo va en cada puerto del YKUSH3, para la pantalla. Un puerto sin equipo queda "libre". */
     fun ykushPortRoles(): List<Txt> = (1..YKUSH_PORTS).map { port ->
         val roles = listOfNotNull(

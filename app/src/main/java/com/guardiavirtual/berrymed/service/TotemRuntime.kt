@@ -58,6 +58,7 @@ import com.guardiavirtual.berrymed.usb.BerryLink
 import com.guardiavirtual.berrymed.usb.DeviceInventory
 import com.guardiavirtual.berrymed.usb.ThermometerLink
 import com.guardiavirtual.berrymed.usb.UsbHub
+import com.guardiavirtual.berrymed.usb.WhoisLink
 import com.guardiavirtual.berrymed.usb.YkushHub
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +95,7 @@ class TotemRuntime(context: Context) {
     private val inventory = DeviceInventory(appContext)
     private val berry = BerryLink(hub, parser, { config.tuning() }, ::log)
     private val thermo = ThermometerLink(hub, { berry.connected }, ::log)
+    private val whois = WhoisLink(hub::unidentified, ::log, onReading = thermo::accept, onThermometer = thermo::wake)
     private val battery = BatteryLink(hub, ::batteryIntervalMs, ::log) { event -> recordBattery(event) }
 
     /** El historial de la batería, sólo en la tablet (plan 20): lo lee Uso de batería. */
@@ -382,8 +384,14 @@ class TotemRuntime(context: Context) {
                 true
             }.collect { saved ->
                 val outputChanged = configLoaded && saved.callAudioOutput != config.callAudioOutput
+                val portsChanged = configLoaded && saved.ykushPorts() != config.ykushPorts()
                 config = saved
                 configLoaded = true
+                if (portsChanged) {
+                    // Los puertos se acomodan en la vuelta siguiente de watchLoop; si alguien usa un equipo, al liberarse.
+                    log("[YKUSH] Cambiaron los puertos en la configuración: se buscan los que correspondan")
+                    hubRest.again()
+                }
                 pusher.apply(saved)
                 if (outputChanged) callAudio.refresh()
             }
@@ -392,6 +400,7 @@ class TotemRuntime(context: Context) {
         wifi.start()
         thread(name = "berry-usb", isDaemon = true) { berry.run() }
         thread(name = "berry-thermo", isDaemon = true) { thermo.run() }
+        thread(name = "berry-usb-ident", isDaemon = true) { whois.run() }
         thread(name = "berry-battery", isDaemon = true) { battery.run() }
         thread(name = "berry-post", isDaemon = true) { postLoop() }
         thread(name = "berry-watch", isDaemon = true) { watchLoop() }
@@ -526,6 +535,9 @@ class TotemRuntime(context: Context) {
         hub.requestPermission(device)
     }
 
+    /** Se desenchufó un equipo: lo que se sabía de él no vale para el que venga después. */
+    fun onUsbDetached(device: UsbDevice) = hub.forget(device.deviceId)
+
     /** La respuesta de un pedido de permiso USB: libera el pedido en vuelo y la vuelta siguiente de [watchLoop] pide el próximo. */
     fun onUsbPermission(device: UsbDevice?, granted: Boolean) {
         hub.permissionAnswered(device?.deviceId)
@@ -554,8 +566,8 @@ class TotemRuntime(context: Context) {
 
     /**
      * Lleva los puertos al estado de reposo, o al del kiosco si está adelante,
-     * una vez por hub, o de nuevo si se abrió o se dejó el kiosco o se apagó
-     * el termómetro desde Testing. Si alguien está usando un equipo, igual
+     * una vez por hub, o de nuevo si se abrió o se dejó el kiosco, se apagó
+     * el termómetro desde Testing o se guardaron otros puertos. Si alguien está usando un equipo, igual
      * enciende el termómetro (encender no le saca nada a nadie) y lo demás
      * espera, sin marcarlo hecho: se aplica apenas se libere. Un hub que no
      * contesta no se reintenta, para no trabar este hilo cada segundo.
@@ -775,6 +787,7 @@ class TotemRuntime(context: Context) {
         val others = TotemStatus.others(
             thermoConnected = thermo.connected,
             thermoMeasured = thermo.measured,
+            thermoUnconfirmed = thermoUnconfirmed(),
             hubPlugged = ykush.plugged(),
             active = active,
             missing = config.missingFields(),
@@ -791,6 +804,7 @@ class TotemRuntime(context: Context) {
             pusherUp = pusherUp,
             thermoConnected = thermo.connected,
             thermoMeasured = thermo.measured,
+            thermoUnconfirmed = thermoUnconfirmed(),
             others = others,
             lastPost = lastPost,
             notification = notification,
@@ -1265,6 +1279,9 @@ class TotemRuntime(context: Context) {
     private fun jackPresent(): Boolean =
         audioManager?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.any { AudioPick.isJack(it.type) } == true
 
+    /** Sin termómetro, hay un equipo que puede serlo y no contestó `whois`. */
+    private fun thermoUnconfirmed(): Boolean = !thermo.connected && whois.thermometerUnconfirmed()
+
     fun localSnapshot(): LocalSnapshot {
         val stats = parser.stats()
         val sample = thermo.sample()
@@ -1275,6 +1292,7 @@ class TotemRuntime(context: Context) {
             vitals = stats.vitals,
             ecgInfo = stats.ecgInfo,
             thermoConnected = thermo.connected,
+            thermoUnconfirmed = thermoUnconfirmed(),
             thermoReading = sample?.let { s -> formatThermo(s.reading) },
             // El termómetro guarda el instante en nanoTime; la pantalla quiere la hora del reloj.
             thermoAtMillis = sample?.let { s -> System.currentTimeMillis() - (System.nanoTime() - s.atNano) / 1_000_000L },
@@ -1434,6 +1452,7 @@ class TotemRuntime(context: Context) {
             stats = stats,
             nibpRunning = berry.nibpRunning,
             thermoConnected = thermo.connected,
+            thermoUnconfirmed = thermoUnconfirmed(),
             thermoPort = thermo.portName,
             thermoReading = sample?.let { "${it.reading.value} ${it.reading.unit}" },
             thermoAge = sample?.let { (System.nanoTime() - it.atNano) / 1_000_000_000L },

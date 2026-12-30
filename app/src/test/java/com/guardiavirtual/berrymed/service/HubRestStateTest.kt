@@ -132,4 +132,16 @@ class HubRestStateTest {
         // Un hub reconectado es otro deviceId: se vuelve a encender.
         assertTrue(pending.thermometerDue(8))
     }
+
+    @Test
+    fun aHubThatComesBackWithTheSameIdIsSetUpAgain() {
+        val pending = HubRestState.Pending()
+        pending.done(7)
+        // Se quedó sin energía, o la tablet salió del dock: mientras no está, se olvida lo hecho.
+        assertFalse(pending.due(null))
+        assertTrue(pending.due(7))
+        pending.done(7)
+        assertFalse(pending.thermometerDue(null))
+        assertTrue(pending.thermometerDue(7))
+    }
 }

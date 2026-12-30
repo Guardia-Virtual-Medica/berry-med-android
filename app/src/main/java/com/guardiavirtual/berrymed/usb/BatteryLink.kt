@@ -4,18 +4,14 @@ package com.guardiavirtual.berrymed.usb
 import com.guardiavirtual.berrymed.protocol.BatteryEvent
 import com.guardiavirtual.berrymed.protocol.BatteryLine
 import com.guardiavirtual.berrymed.protocol.BatteryProtocol
-import com.guardiavirtual.berrymed.protocol.WhoisId
 import com.guardiavirtual.berrymed.service.BatteryTracker
 import com.guardiavirtual.berrymed.service.BatteryUsage
 import java.io.IOException
 
 /**
- * El monitor de la batería del maletín (plan 20), en su propio hilo. Toma un
- * puerto `303A:1001`, lo abre con DTR = 1 y RTS = 0, y le pregunta `whois`: si
- * responde `934201…` ([WhoisId.isBatteryMonitor]) es el monitor y se queda con
- * él; si responde otro número lo suelta y anota qué es
- * ([UsbHub.markNotBatteryMonitor]), así el termómetro sólo toma un termómetro.
- * Si no responde, sigue reservado y se lo vuelve a probar.
+ * El monitor de la batería del maletín (plan 20), en su propio hilo. Toma el
+ * puerto que [WhoisLink] ya reconoció como el monitor (respondió `934201…` a
+ * `whois`) y lo abre con DTR = 1 y RTS = 0.
  *
  * Con el puerto tomado, un solo hilo lee y escribe: manda `status` cuando toca
  * ([BatteryPollSchedule], cada [interval] ms) y clasifica cada línea que llega
@@ -44,9 +40,6 @@ class BatteryLink(
     @Volatile var lastLine: String = ""
 
     @Volatile private var pollRequested = false
-
-    /** Los `303A:1001` que no respondieron `whois`, hasta cuándo no se los vuelve a probar. Sólo este hilo. */
-    private val silentUntil = HashMap<Int, Long>()
 
     /** Una consulta ya: al volver la app a primer plano y al abrir Uso de batería. */
     fun pollNow() {
@@ -86,93 +79,21 @@ class BatteryLink(
     }
 
     private fun acquire(): SerialHandle? {
-        val now = System.nanoTime()
-        silentUntil.entries.removeAll { it.value <= now }
         for (driver in hub.batteryCandidates()) {
             val id = driver.device.deviceId
-            if (id in silentUntil) continue
             if (!hub.mark(id)) continue
             val handle = hub.open(driver, dtr = true, rts = false)
             if (handle == null) {
                 hub.unmark(id)
                 continue
             }
-            val name = driver.device.deviceName
-            when (val result = identify(handle)) {
-                is Identity.Monitor -> {
-                    hub.markBatteryMonitor(id)
-                    portName = name
-                    whois = result.id.digits
-                    log("[BATERIA] Monitor de batería en $name (whois ${result.id})")
-                    return handle
-                }
-                is Identity.Other -> {
-                    handle.close()
-                    hub.unmark(id)
-                    hub.markNotBatteryMonitor(id, result.id)
-                    val other = result.id
-                    if (other != null) {
-                        log("[BATERIA] $name respondió whois $other: no es el monitor de batería")
-                    } else {
-                        log("[BATERIA] $name mandó datos de otro equipo: no es el monitor de batería")
-                    }
-                }
-                Identity.Silent -> {
-                    // Sin respuesta no se sabe qué es: sigue reservado (nadie más lo toma) y se vuelve a probar.
-                    handle.close()
-                    hub.unmark(id)
-                    silentUntil[id] = System.nanoTime() + SILENT_RETRY_NANOS
-                    log("[BATERIA] $name (303A:1001) no respondió whois; se vuelve a probar en 10 s")
-                }
-            }
+            portName = driver.device.deviceName
+            whois = hub.batteryMonitorWhois(id)?.digits
+            log("[BATERIA] Monitor de batería en ${driver.device.deviceName} (whois $whois)")
+            sleep(WhoisLink.OPEN_SETTLE_MS)
+            return handle
         }
         return null
-    }
-
-    /** Qué respondió un `303A:1001` a `whois`. */
-    private sealed interface Identity {
-        data class Monitor(val id: WhoisId) : Identity
-
-        /** Otro equipo: su número, o null si mandó tramas de la plaqueta o una lectura del termómetro. */
-        data class Other(val id: WhoisId?) : Identity
-
-        data object Silent : Identity
-    }
-
-    /**
-     * `whois` hasta [WHOIS_TRIES] veces: espera el número un segundo cada vez.
-     * Un `boot` o un `charger` en el medio no cuentan como respuesta. Otro
-     * número (otro ESP32-C3 del maletín: termómetro, oxímetro…), una lectura
-     * del termómetro o una trama de la plaqueta dicen que no es, sin esperar más.
-     */
-    private fun identify(handle: SerialHandle): Identity {
-        sleep(OPEN_SETTLE_MS)
-        repeat(WHOIS_TRIES) {
-            try {
-                handle.write("whois\n".toByteArray())
-            } catch (_: IOException) {
-                return Identity.Silent
-            }
-            val pending = StringBuilder()
-            val buffer = ByteArray(256)
-            val deadline = System.nanoTime() + BatteryPoll.TIMEOUT_NANOS
-            while (System.nanoTime() < deadline) {
-                val count = try {
-                    handle.read(buffer, 200)
-                } catch (_: IOException) {
-                    return Identity.Silent
-                }
-                if (count <= 0) continue
-                val chunk = buffer.copyOf(count)
-                if (BerryLink.hasHeader(chunk) || BerryLink.isThermometer(chunk)) return Identity.Other(null)
-                pending.append(String(chunk, Charsets.UTF_8))
-                for (line in takeLines(pending)) {
-                    val parsed = BatteryProtocol.classify(line) as? BatteryLine.Whois ?: continue
-                    return if (parsed.id.isBatteryMonitor) Identity.Monitor(parsed.id) else Identity.Other(parsed.id)
-                }
-            }
-        }
-        return Identity.Silent
     }
 
     private fun readLoop(handle: SerialHandle) {
@@ -278,11 +199,7 @@ class BatteryLink(
         private const val SEARCH_MS = 2_000L
         private const val RETRY_MS = 5_000L
 
-        /** La especificación: al abrir, esperar ~0,5 s antes de pedir nada. */
-        private const val OPEN_SETTLE_MS = 500L
         private const val BOOT_SETTLE_NANOS = 500_000_000L
-        private const val WHOIS_TRIES = 3
-        private const val SILENT_RETRY_NANOS = 10L * 1_000_000_000L
         private const val READ_MS = 200
         private const val MAX_PENDING = 32_768
         private const val LAST_LINE_CHARS = 2_000

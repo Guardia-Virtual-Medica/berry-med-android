@@ -92,4 +92,11 @@ class BerryConfigTest {
         assertFalse(kioskUrlAccepted("https://"))
         assertFalse(kioskUrlAccepted("https://kiosco example.com"))
     }
+
+    @Test
+    fun theHubPortsTellIfASaveChangedThem() {
+        assertEquals(ready.ykushPorts(), ready.copy(totemId = "otro", callAudioOutput = CALL_AUDIO_HEADSET).ykushPorts())
+        assertFalse(ready.ykushPorts() == ready.copy(ykushOtoscopePort = 2, ykushStethoscopePort = 1).ykushPorts())
+        assertFalse(ready.ykushPorts() == ready.copy(ykushThermometerPort = 1).ykushPorts())
+    }
 }
