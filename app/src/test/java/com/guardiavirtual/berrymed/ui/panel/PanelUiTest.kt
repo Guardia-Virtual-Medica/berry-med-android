@@ -43,6 +43,7 @@ class PanelUiTest {
         vitals: VitalSigns = VitalSigns(heartRate = "71", spo2Pulse = "98/73", respRate = "17"),
         ecgInfo: EcgInfo = EcgInfo(leadOff = false, weakSignal = false),
         thermoConnected: Boolean = false,
+        thermoUnconfirmed: Boolean = false,
         thermoReading: String? = null,
         thermoAtMillis: Long? = null,
         nibpRunning: Boolean = false,
@@ -66,6 +67,7 @@ class PanelUiTest {
         vitals = vitals,
         ecgInfo = ecgInfo,
         thermoConnected = thermoConnected,
+        thermoUnconfirmed = thermoUnconfirmed,
         thermoReading = thermoReading,
         thermoAtMillis = thermoAtMillis,
         nibpRunning = nibpRunning,
@@ -206,6 +208,9 @@ class PanelUiTest {
         assertEquals(TempCard.Disconnected, PanelUi.temperature(snapshot(), format, zone))
         // Desconectado manda aunque haya quedado una lectura.
         assertEquals(TempCard.Disconnected, PanelUi.temperature(snapshot(thermoReading = "36.6"), format, zone))
+        // Un equipo que no contestó whois: una medición lo confirma. Con el termómetro conectado no cuenta.
+        assertEquals(TempCard.Unconfirmed, PanelUi.temperature(snapshot(thermoUnconfirmed = true), format, zone))
+        assertEquals(TempCard.Waiting, PanelUi.temperature(snapshot(thermoConnected = true, thermoUnconfirmed = true), format, zone))
         assertEquals(TempCard.Waiting, PanelUi.temperature(snapshot(thermoConnected = true), format, zone))
         assertEquals(TempCard.Waiting, PanelUi.temperature(snapshot(thermoConnected = true, thermoReading = "-"), format, zone))
         val reading = PanelUi.temperature(snapshot(thermoConnected = true, thermoReading = "36.6", thermoAtMillis = at(10, 12)), format, zone)

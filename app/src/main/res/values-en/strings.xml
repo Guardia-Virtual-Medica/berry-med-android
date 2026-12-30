@@ -216,6 +216,7 @@
     <string name="local_temp">Temperature</string>
     <string name="local_thermo_off">IR thermometer disconnected</string>
     <string name="local_thermo_wait">Press the button to measure</string>
+    <string name="local_thermo_unconfirmed">Press the button to confirm the thermometer</string>
     <string name="local_unit_bpm">bpm</string>
     <string name="local_unit_rpm">brpm</string>
     <string name="local_percent">%1$s%%</string>
@@ -344,6 +345,7 @@
     <string name="testing_nibp_detail_idle">cuff %1$d mmHg\nstatus: idle</string>
     <string name="testing_nibp_detail_idle_last">cuff %1$d mmHg\nstatus: idle (last 0x%2$02X)</string>
     <string name="testing_thermo_disconnected">Thermometer not connected</string>
+    <string name="testing_thermo_unconfirmed">A device didn\'t answer whois: pull the trigger to confirm it\'s the thermometer</string>
     <string name="testing_thermo_detail">%1$s · %2$d s ago\nlast line: %3$s</string>
     <string name="testing_thermo_detail_never">%1$s · no measurements\nlast line: %2$s</string>
     <string name="testing_thermo_trigger">Pull the trigger to measure</string>
@@ -385,6 +387,7 @@
     <string name="status_connecting">Connecting</string>
     <string name="status_disconnected">Disconnected</string>
     <string name="status_ready">Ready</string>
+    <string name="status_unconfirmed">Unconfirmed</string>
     <string name="status_live">Live</string>
     <string name="status_waiting_image">Waiting for image</string>
     <string name="status_no_hub">No hub</string>
@@ -545,6 +548,7 @@
     <string name="rt_last_data_none">Last data: none</string>
     <string name="rt_last_data_ago">Last data: %1$.1f s ago</string>
     <string name="rt_thermo_disconnected">Thermometer not connected.</string>
+    <string name="rt_thermo_unconfirmed">Thermometer unconfirmed: take a measurement.</string>
     <string name="rt_thermo_connected">Thermometer connected.</string>
     <string name="rt_thermo_no_reading">Thermometer connected, no measurements yet.</string>
     <string name="rt_hub_present">YKUSH3 hub present.</string>

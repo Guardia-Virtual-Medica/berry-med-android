@@ -127,6 +127,7 @@ object StatusPanelUi {
     val CONNECTING = txt(R.string.status_connecting)
     val DISCONNECTED = txt(R.string.status_disconnected)
     val READY = txt(R.string.status_ready)
+    val UNCONFIRMED = txt(R.string.status_unconfirmed)
     val LIVE = txt(R.string.status_live)
     val WAITING_IMAGE = txt(R.string.status_waiting_image)
     val NO_HUB = txt(R.string.status_no_hub)
@@ -268,6 +269,8 @@ object StatusPanelUi {
         val thermo = when {
             local.thermoConnected -> Pair(StatusTone.OK, CONNECTED)
             UsbRole.THERMOMETER in s.usbMissing -> missing()
+            // Está enchufado algo que no contestó whois: con una medición se sabe si es el termómetro.
+            local.thermoUnconfirmed -> Pair(StatusTone.WARN, UNCONFIRMED)
             else -> Pair(StatusTone.BAD, DISCONNECTED)
         }
         return listOf(

@@ -294,8 +294,27 @@ Visto en la tablet de pruebas y confirmado con el código del proveedor Koplak, 
 - El historial de carga se guarda **sólo en la tablet**, 7 días, una muestra por minuto (PR 2, Configuración → Uso de batería). No se manda a OnDoctor.
 - En el panel lateral, **sólo el porcentaje y el rayito**: el estado en palabras («Cargando», «Quedan 3 h») va en Uso de batería y en Testing.
 
+## 30 de diciembre de 2026
+
+### El termómetro que no contesta `whois` y los puertos al guardar
+
+- En una maleta nueva con la 1.7.0, el termómetro (un Viproud nuevo) quedaba «Desconectado» con el cable bien. Había dos motivos posibles en la app, y se arreglaron los dos:
+  - **Con el monitor de batería ya tomado no se le preguntaba `whois` a nadie más**, así que un termómetro que aparecía después quedaba reservado para siempre. Ahora pregunta `WhoisLink`, aparte de `BatteryLink`, con un hilo por equipo.
+  - **Uno que no contesta `whois` no lo usaba nadie.** Ahora, después de tres rondas (unos 30 s), queda abierto y por confirmar, y se le vuelve a preguntar una vez por minuto. Una medición dice que es el termómetro, y ya vale. Cambia lo decidido el 11 de diciembre («sólo por `whois`»), que sigue valiendo para la batería: el monitor se usa recién cuando contesta.
+- A un termómetro mudo que ya midió se lo recuerda por su número de serie USB: al reenchufarlo queda conectado sin otra medición. Vive en memoria: al reiniciar la app hay que medir una vez.
+- Un `boot` o un `sleep` sin datos de batería no descarta que sea el termómetro, y una medición sin salto de línea al final también vale.
+- Al desenchufar un equipo se olvida qué era, y al irse el hub, qué puertos ya se acomodaron: Android puede repetir el `deviceId`, por ejemplo al sacar la tablet del dock y volver a ponerla.
+- La fila Temperatura dice **Por confirmar**, en ámbar, y no «Conectado»: todavía no se sabe si es el termómetro.
+- Guardar otros puertos del YKUSH3 los acomoda en el momento; si alguien está usando un equipo, sólo se enciende el del termómetro y lo demás espera a que se libere. Antes quedaban como estaban hasta abrir y cerrar el kiosco o Testing.
+- Cada equipo sigue en su puerto: 1 otoscopio, 2 estetoscopio, 3 termómetro. En esa maleta estaban cruzados los enchufes del 1 y el 2.
+
+### Versión 1.7.1
+
+- La 1.7.1 (versionCode 24) sale de la 1.7.0 de `main` sólo con lo de arriba. Desenchufar, reenchufar, quedarse sin batería y dos equipos mudos se probaron simulados (`WhoisLinkTest`), no con el Viproud ni con el monitor reales.
+
 ## Pendiente
 
+- El termómetro Viproud nuevo en la maleta real: qué línea `[USB]` deja en la consola, si queda por confirmar y si la primera medición lo confirma, con el monitor de batería conectado y sin él.
 - El otoscopio en la teleconsulta (`UvcOtoscopeFrames`) no reabre al reconectarse: si el médico lo pide antes de que alguien elija «Computer», falla. El panel lateral dice «En vivo» apenas abre, sin esperar la imagen. La cadencia del otoscopio (5 a 9 cuadros por segundo), a confirmar con buena luz.
 - Que la tablet reintente tomar el YKUSH3 si no apareció al arrancar (ajuste de sistema), y probar los puertos siempre encendidos con el audio de la videollamada.
 - Prueba con el hardware real en la tablet (ver "Probar el Panel Local en el tótem" en el `README.md` y los riesgos de `docs/hardware.md`).

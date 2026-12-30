@@ -55,6 +55,9 @@ sealed interface PressureCard {
 sealed interface TempCard {
     data object Disconnected : TempCard
 
+    /** Hay un equipo que no contestó `whois`: una medición confirma que es el termómetro. */
+    data object Unconfirmed : TempCard
+
     /** Conectado y sin lectura todavía. */
     data object Waiting : TempCard
 
@@ -368,7 +371,7 @@ class PanelUi(private val format: PanelFormat) {
         }
 
         fun temperature(s: LocalSnapshot, format: PanelFormat, zone: ZoneId = ZoneId.systemDefault()): TempCard {
-            if (!s.thermoConnected) return TempCard.Disconnected
+            if (!s.thermoConnected) return if (s.thermoUnconfirmed) TempCard.Unconfirmed else TempCard.Disconnected
             val value = format.value(s.thermoReading)
             if (value == PanelFormat.NONE) return TempCard.Waiting
             val at = s.thermoAtMillis?.let { txt(R.string.local_temp_at, PanelFormat.clock(it, zone)) } ?: txt(R.string.local_temp_source)

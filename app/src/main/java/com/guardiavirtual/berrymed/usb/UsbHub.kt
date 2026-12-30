@@ -25,8 +25,8 @@ class UsbHub(context: Context) {
     private val busy = HashSet<Int>()
     private val notBerry = HashSet<Int>()
 
-    /** Los puertos que respondieron `whois` como el monitor de la batería ([BatteryLink]). */
-    private val batteryMonitors = HashSet<Int>()
+    /** Los puertos que respondieron `whois` como el monitor de la batería, con su número ([WhoisLink]). */
+    private val batteryMonitors = HashMap<Int, WhoisId>()
 
     /**
      * Los `303A:1001` que se probaron y no son el monitor, con lo que
@@ -64,7 +64,7 @@ class UsbHub(context: Context) {
         val present = manager.deviceList.values.map { it.deviceId }.toSet()
         synchronized(notBerry) { notBerry.retainAll(present) }
         synchronized(batteryMonitors) {
-            batteryMonitors.retainAll(present)
+            batteryMonitors.keys.retainAll(present)
             notBatteryMonitor.keys.retainAll(present)
         }
         val missing = devices.filter { !manager.hasPermission(it) && !isOtoscope(it) }
@@ -120,9 +120,9 @@ class UsbHub(context: Context) {
         synchronized(notBerry) { notBerry.remove(deviceId) }
     }
 
-    fun markBatteryMonitor(deviceId: Int) {
+    fun markBatteryMonitor(deviceId: Int, whois: WhoisId) {
         synchronized(batteryMonitors) {
-            batteryMonitors.add(deviceId)
+            batteryMonitors[deviceId] = whois
             notBatteryMonitor.remove(deviceId)
         }
     }
@@ -134,6 +134,9 @@ class UsbHub(context: Context) {
         }
     }
 
+    /** Lo que respondió a `whois` el monitor de la batería, o null si ese puerto no lo es. */
+    fun batteryMonitorWhois(deviceId: Int): WhoisId? = synchronized(batteryMonitors) { batteryMonitors[deviceId] }
+
     /** Si el equipo dijo por `whois` que es otra cosa que un termómetro (un oxímetro, por ejemplo). */
     private fun notThermometer(device: UsbDevice): Boolean = synchronized(batteryMonitors) {
         notBatteryMonitor[device.deviceId]?.isThermometer == false
@@ -143,7 +146,7 @@ class UsbHub(context: Context) {
     private fun reserved(device: UsbDevice): Boolean = synchronized(batteryMonitors) {
         reservedForBattery(
             KnownDevices.isBatteryMonitorCandidate(device.vendorId, device.productId),
-            confirmed = device.deviceId in batteryMonitors,
+            confirmed = device.deviceId in batteryMonitors.keys,
             provenNot = device.deviceId in notBatteryMonitor.keys,
         )
     }
@@ -168,11 +171,41 @@ class UsbHub(context: Context) {
         }
     }
 
+    /** Los puertos que ya respondieron como el monitor de la batería, con permiso y libres. */
+    fun batteryCandidates(): List<UsbSerialDriver> =
+        serialDrivers().filter { batteryMonitorWhois(it.device.deviceId) != null }
+
+    /** Los `303A:1001` con permiso y libres que todavía no se sabe qué son: los reconoce [WhoisLink]. */
+    fun unidentified(): List<UnknownPort> =
+        serialDrivers()
+            .filter { reserved(it.device) && batteryMonitorWhois(it.device.deviceId) == null }
+            .map(::unknownPort)
+
+    private fun unknownPort(driver: UsbSerialDriver) = object : UnknownPort {
+        override val id = driver.device.deviceId
+        override val name: String = driver.device.deviceName
+        override val serial: String? get() = driver.device.serialNumber
+        override fun take() = mark(id)
+        override fun release() = unmark(id)
+        override fun open(): SerialIo? = open(driver, dtr = true, rts = false)
+        override fun present() = isPresent(driver.device)
+        override fun isMonitor(whois: WhoisId) = markBatteryMonitor(id, whois)
+        override fun isNotMonitor(whois: WhoisId?) = markNotBatteryMonitor(id, whois)
+        override fun isNotBoard() = markNotBerry(id)
+    }
+
     /**
-     * Puertos que pueden ser el monitor de la batería: los `303A:1001` con
-     * permiso y libres, menos los que ya se probaron y no lo son.
+     * Se desenchufó: se olvida qué era. Android puede darle el mismo
+     * `deviceId` al que se enchufe después (por ejemplo al sacar la tablet del
+     * dock y volver a ponerla).
      */
-    fun batteryCandidates(): List<UsbSerialDriver> = serialDrivers().filter { reserved(it.device) }
+    fun forget(deviceId: Int) {
+        synchronized(notBerry) { notBerry.remove(deviceId) }
+        synchronized(batteryMonitors) {
+            batteryMonitors.remove(deviceId)
+            notBatteryMonitor.remove(deviceId)
+        }
+    }
 
     /** El hub YKUSH3, sólo si ya tiene permiso. */
     fun ykushDevice(): UsbDevice? =
@@ -200,7 +233,12 @@ class UsbHub(context: Context) {
      * (un pulso puede reiniciarlo). Los demás equipos quedan como hasta ahora.
      */
     fun open(driver: UsbSerialDriver, dtr: Boolean? = null, rts: Boolean? = null): SerialHandle? {
-        val connection = manager.openDevice(driver.device) ?: return null
+        // Desenchufado justo ahora, Android tira una excepción en vez de devolver null.
+        val connection = try {
+            manager.openDevice(driver.device)
+        } catch (_: RuntimeException) {
+            null
+        } ?: return null
         val port = driver.ports.firstOrNull()
         if (port == null) {
             connection.close()
@@ -415,14 +453,14 @@ class SerialHandle(
     val device: UsbDevice,
     private val connection: UsbDeviceConnection,
     val port: UsbSerialPort,
-) {
-    fun write(bytes: ByteArray) {
+) : SerialIo {
+    override fun write(bytes: ByteArray) {
         port.write(bytes, 1_000)
     }
 
-    fun read(buffer: ByteArray, timeoutMs: Int): Int = port.read(buffer, timeoutMs)
+    override fun read(buffer: ByteArray, timeoutMs: Int): Int = port.read(buffer, timeoutMs)
 
-    fun close() {
+    override fun close() {
         try {
             port.close()
         } catch (_: Exception) {

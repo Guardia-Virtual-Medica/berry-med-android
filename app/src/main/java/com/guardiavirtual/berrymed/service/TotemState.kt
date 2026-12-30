@@ -21,6 +21,7 @@ data class TotemState(
     /** Los chips de la pantalla principal: conectado, y si ya midió. */
     val thermoConnected: Boolean = false,
     val thermoMeasured: Boolean = false,
+    val thermoUnconfirmed: Boolean = false,
     val others: Txt = TotemStatus.others(
         thermoConnected = false,
         thermoMeasured = false,
@@ -62,9 +63,11 @@ object TotemStatus {
         active: Boolean,
         missing: List<Txt>,
         permissionMissing: Boolean,
+        thermoUnconfirmed: Boolean = false,
     ): Txt {
         val parts = ArrayList<Txt>()
         parts += when {
+            !thermoConnected && thermoUnconfirmed -> txt(R.string.rt_thermo_unconfirmed)
             !thermoConnected -> txt(R.string.rt_thermo_disconnected)
             thermoMeasured -> txt(R.string.rt_thermo_connected)
             else -> txt(R.string.rt_thermo_no_reading)

@@ -283,7 +283,7 @@ class TestingActivity : AppCompatActivity() {
         binding.thermoCard.show(
             s.thermoReading ?: "—",
             if (!s.thermoConnected) {
-                getString(R.string.testing_thermo_disconnected)
+                getString(if (s.thermoUnconfirmed) R.string.testing_thermo_unconfirmed else R.string.testing_thermo_disconnected)
             } else {
                 val port = s.thermoPort ?: "?"
                 val line = s.thermoLine.ifBlank { "—" }

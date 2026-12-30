@@ -230,6 +230,7 @@
     <string name="local_temp">Temperatura</string>
     <string name="local_thermo_off">Termómetro IR desconectado</string>
     <string name="local_thermo_wait">Apretá el botón para medir</string>
+    <string name="local_thermo_unconfirmed">Apretá el botón para confirmar el termómetro</string>
     <string name="local_unit_bpm">lpm</string>
     <string name="local_unit_rpm">rpm</string>
     <!-- La saturación con su signo: «98 %». %1$s es el número. En inglés y en portugués de Brasil va sin espacio. -->
@@ -388,6 +389,7 @@
     <string name="testing_nibp_detail_idle_last">manguito %1$d mmHg\nestado: en espera (último 0x%2$02X)</string>
     <!-- Termómetro: el primer valor es el puerto USB; «última línea» es lo que mandó el termómetro, tal cual. -->
     <string name="testing_thermo_disconnected">Termómetro sin conectar</string>
+    <string name="testing_thermo_unconfirmed">Un equipo no respondió whois: apretá el gatillo para confirmar que es el termómetro</string>
     <string name="testing_thermo_detail">%1$s · hace %2$d s\núltima línea: %3$s</string>
     <string name="testing_thermo_detail_never">%1$s · sin mediciones\núltima línea: %2$s</string>
     <string name="testing_thermo_trigger">Apretá el gatillo para medir</string>
@@ -443,6 +445,7 @@
     <string name="status_disconnected">Desconectado</string>
     <!-- Un equipo con el puerto del hub apagado, listo para encenderse al abrirlo. -->
     <string name="status_ready">Listo</string>
+    <string name="status_unconfirmed">Por confirmar</string>
     <string name="status_live">En vivo</string>
     <string name="status_waiting_image">Esperando imagen</string>
     <!-- Falta el hub USB YKUSH3. -->
@@ -671,6 +674,7 @@
     <string name="rt_last_data_ago">Último dato: hace %1$.1f s</string>
     <!-- El renglón de estado: cada frase es una entrada y se muestran una al lado de la otra, separadas por un espacio. -->
     <string name="rt_thermo_disconnected">Termómetro sin conectar.</string>
+    <string name="rt_thermo_unconfirmed">Termómetro por confirmar: falta una medición.</string>
     <string name="rt_thermo_connected">Termómetro conectado.</string>
     <string name="rt_thermo_no_reading">Termómetro conectado, sin mediciones todavía.</string>
     <string name="rt_hub_present">Hub YKUSH3 presente.</string>

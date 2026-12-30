@@ -71,7 +71,8 @@ object HubRestState {
     /**
      * Si falta aplicar el estado: una vez por hub, porque cada conexión es un
      * `deviceId` nuevo y vuelve a arrancar como lo tenga guardado, y otra vez
-     * si se abrió o se dejó el kiosco o se apagó el termómetro desde Testing.
+     * si se abrió o se dejó el kiosco, se apagó el termómetro desde Testing o
+     * se guardaron otros puertos.
      * Mientras alguien usa un equipo se aplica sólo el encendido del
      * termómetro, también una vez por hub ([thermometerDue]); el resto queda
      * pendiente.
@@ -81,7 +82,11 @@ object HubRestState {
         private var thermometerDoneFor: Int? = null
 
         @Synchronized
-        fun due(deviceId: Int?): Boolean = deviceId != null && deviceId != doneFor
+        fun due(deviceId: Int?): Boolean {
+            // Sin hub se olvida lo hecho: al volver puede traer el mismo deviceId, con los puertos como arrancó.
+            if (deviceId == null) again()
+            return deviceId != null && deviceId != doneFor
+        }
 
         @Synchronized
         fun done(deviceId: Int?) {
@@ -91,8 +96,10 @@ object HubRestState {
 
         /** Si falta encender el termómetro en este hub, aunque el resto tenga que esperar. */
         @Synchronized
-        fun thermometerDue(deviceId: Int?): Boolean =
-            deviceId != null && deviceId != doneFor && deviceId != thermometerDoneFor
+        fun thermometerDue(deviceId: Int?): Boolean {
+            if (deviceId == null) again()
+            return deviceId != null && deviceId != doneFor && deviceId != thermometerDoneFor
+        }
 
         @Synchronized
         fun thermometerDone(deviceId: Int?) {

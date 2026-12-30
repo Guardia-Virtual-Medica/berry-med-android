@@ -1089,6 +1089,10 @@ class LocalPanelActivity : AppCompatActivity() {
                 binding.tempMessage.setText(R.string.local_thermo_off)
                 binding.tempTime.text = ""
             }
+            TempCard.Unconfirmed -> {
+                binding.tempMessage.setText(R.string.local_thermo_unconfirmed)
+                binding.tempTime.text = ""
+            }
             TempCard.Waiting -> {
                 binding.tempMessage.setText(R.string.local_thermo_wait)
                 binding.tempTime.text = ""

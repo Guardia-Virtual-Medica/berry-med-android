@@ -11,8 +11,8 @@ android {
         applicationId = "com.guardiavirtual.berrymed"
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.7.0"
+        versionCode = 24
+        versionName = "1.7.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Sólo ARM: la tablet es ARM, el emulador berry_tablet también (Mac con Apple Silicon),
         // y libuvc (el otoscopio por UVC) no trae x86. WebRTC de LiveKit trae las cuatro

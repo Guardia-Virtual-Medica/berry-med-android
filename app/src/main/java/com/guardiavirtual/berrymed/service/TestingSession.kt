@@ -168,6 +168,7 @@ data class TestingSnapshot(
     val stats: ParserStats,
     val nibpRunning: Boolean,
     val thermoConnected: Boolean,
+    val thermoUnconfirmed: Boolean,
     val thermoPort: String?,
     val thermoReading: String?,
     val thermoAge: Long?,

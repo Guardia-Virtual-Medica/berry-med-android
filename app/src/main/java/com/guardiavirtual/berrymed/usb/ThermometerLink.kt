@@ -8,6 +8,8 @@ import com.guardiavirtual.berrymed.protocol.applyThermometer
 import com.guardiavirtual.berrymed.protocol.parseThermometerLine
 import com.guardiavirtual.berrymed.protocol.thermoFresh
 import java.io.IOException
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
 
 /**
  * Termómetro infrarrojo en otro puerto serie. Cada línea es un JSON con la lectura,
@@ -30,6 +32,10 @@ class ThermometerLink(
     /** La última lectura con su instante: se guardan y se borran juntos, bajo [lock]. */
     private var latest: ThermoSample? = null
     private val lock = Any()
+    private val wakeUp = Semaphore(0)
+
+    /** Hay un termómetro recién reconocido: tomarlo sin esperar la vuelta siguiente. */
+    fun wake() = wakeUp.release()
 
     fun latest(): ThermoReading? = synchronized(lock) { latest?.reading }
 
@@ -73,7 +79,7 @@ class ThermometerLink(
     private fun connectAndRead() {
         val handle = acquire()
         if (handle == null) {
-            sleep(2_000)
+            waitForPort()
             return
         }
         try {
@@ -88,7 +94,17 @@ class ThermometerLink(
             }
             hub.unmark(handle.device.deviceId)
         }
-        if (running) sleep(2_000)
+        if (running) waitForPort()
+    }
+
+    /** Hasta 2 s, o hasta que [WhoisLink] suelte uno recién reconocido ([wake]). */
+    private fun waitForPort() {
+        try {
+            wakeUp.tryAcquire(2_000, TimeUnit.MILLISECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+        wakeUp.drainPermits()
     }
 
     private fun acquire(): SerialHandle? {
@@ -109,7 +125,7 @@ class ThermometerLink(
     }
 
     private fun readLines(handle: SerialHandle) {
-        val pending = StringBuilder()
+        val lines = LineBuffer(maxChars = 4_096)
         val buffer = ByteArray(256)
         while (running && hub.isPresent(handle.device)) {
             val readStartedAt = System.nanoTime()
@@ -119,6 +135,7 @@ class ThermometerLink(
                 break
             }
             if (count <= 0) {
+                lines.idle(System.nanoTime())?.let(::store)
                 // Un endpoint trabado puede devolver 0 sin esperar: sin esto el hilo gira sin pausa.
                 if (System.nanoTime() - readStartedAt < BerryLink.EMPTY_READ_PAUSE_MS * 1_000_000L) {
                     sleep(BerryLink.EMPTY_READ_PAUSE_MS)
@@ -132,22 +149,13 @@ class ThermometerLink(
                 hub.clearNotBerry(handle.device.deviceId)
                 break
             }
-            pending.append(String(chunk, Charsets.UTF_8))
-            ingest(pending)
-            if (pending.length > 4_096) pending.delete(0, pending.length - 256)
+            lines.add(chunk, System.nanoTime()).forEach(::store)
         }
         log("[THERM] Lectura detenida")
     }
 
-    private fun ingest(buffer: StringBuilder) {
-        while (true) {
-            val newline = buffer.indexOf("\n")
-            if (newline < 0) return
-            val line = buffer.substring(0, newline)
-            buffer.delete(0, newline + 1)
-            store(line)
-        }
-    }
+    /** La medición con la que [WhoisLink] reconoció al termómetro: vale como cualquier otra. */
+    fun accept(line: String) = store(line)
 
     private fun store(line: String) {
         if (line.isNotBlank()) lastLine = line.trim()

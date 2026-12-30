@@ -556,6 +556,7 @@ class MainActivity : AppCompatActivity() {
         chip(
             binding.chipThermo,
             when {
+                !state.thermoConnected && state.thermoUnconfirmed -> Link.CONNECTING
                 !state.thermoConnected -> Link.DISCONNECTED
                 state.thermoMeasured -> Link.CONNECTED
                 else -> Link.CONNECTING

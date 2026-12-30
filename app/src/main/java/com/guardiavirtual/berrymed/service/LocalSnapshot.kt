@@ -15,6 +15,8 @@ data class LocalSnapshot(
     val vitals: VitalSigns,
     val ecgInfo: EcgInfo,
     val thermoConnected: Boolean,
+    /** Un equipo que no contesta `whois` puede ser el termómetro: falta una medición (ver [com.guardiavirtual.berrymed.usb.WhoisLink]). */
+    val thermoUnconfirmed: Boolean = false,
     /** La última lectura del termómetro infrarrojo, ya en °C, o null si no midió. */
     val thermoReading: String?,
     /** Cuándo llegó esa lectura, en hora del reloj (milisegundos), o null si no midió. */
